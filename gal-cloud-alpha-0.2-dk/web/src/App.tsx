@@ -518,7 +518,7 @@ export default function App() {
     <main className="workspace">
       <div className="page-title"><div>
         <h1>{heading}</h1>
-        <p>{inPlay ? 'Casual chess' : mode === 'analysis' ? 'Inspect a position or replay a game.' : inReview ? 'See how each move compares with Stockfish.' : 'Set how Gal searches and chooses moves.'}
+        <p>{inPlay ? 'Single-player chess against the Gal engine' : mode === 'analysis' ? 'Explore engine evaluations, candidate moves, and positions.' : inReview ? 'See how each move compares with Stockfish.' : 'Set how Gal searches and chooses moves.'}
           {inPlay && <><span className="separator" /><span>{presetLabel(game?.preset ?? setup.preset)}</span></>}</p>
       </div>
       {inPlay && <div className="title-actions play-options">
