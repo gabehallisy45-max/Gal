@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Chess } from 'chess.js';
 import {
   Activity, ArrowDownUp, ChevronDown, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, CircleAlert, ClipboardCopy, Download, Flag, History,
-  LoaderCircle, Plus, RotateCcw, ScanLine, Square, SlidersHorizontal, Swords, Timer, Undo2, Upload, Volume2, VolumeX, X,
+  LoaderCircle, Plus, RotateCcw, ScanLine, Square, SlidersHorizontal, Swords, Timer, Undo2, Upload, Volume2, VolumeX, X, Users,
 } from 'lucide-react';
 import { EvaluationBar, GalBoard, Piece } from './Board';
 import { AnalysisPanel, Captures, HistoryPanel, currentScore } from './Panels';
@@ -510,7 +510,7 @@ export default function App() {
       </a>
       <nav aria-label="Main navigation">{nav.map(({ mode: value, label, icon: Icon, path }) =>
         <a key={value} href={path} aria-current={value === mode ? 'page' : undefined}
-          onClick={event => { event.preventDefault(); changeMode(value); }}><Icon size={17} /> {label}</a>)}</nav>
+          onClick={event => { event.preventDefault(); changeMode(value); }}><Icon size={17} /> {label}</a>)}<a href="/friends"><Users size={17} /> Friends</a></nav>
       <div className={`connection ${online && ready && config ? 'connected' : 'disconnected'}`} title={stateText} aria-label={stateText}>
         <span /><b>{stateText}</b>
       </div>
