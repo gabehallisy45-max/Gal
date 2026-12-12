@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Chess, type Square } from 'chess.js';
+import { Crown, X } from 'lucide-react';
 import { Chessboard, type ChessboardOptions } from 'react-chessboard';
 import { type Color, type Score, colorLabel, scoreText } from './model';
 import { MoveMark, type ReviewMove } from './Review';
@@ -33,10 +34,11 @@ export function EvaluationBar({ score, latestMove }: { score?: Score | null; lat
 
 type BoardProps = {
   fen: string; orientation: Color; last?: string; suggestion?: string; legal?: string[]; blocked: boolean; rating?: ReviewMove; ratingKey?: string; ratingColor?: Color;
+  outcome?: { id: string; result: string; player: Color };
   onMove: (uci: string) => void; onPromotion: (moves: string[]) => void;
 };
 
-export function GalBoard({ fen, orientation, legal = [], last, suggestion, blocked, onMove, onPromotion, rating, ratingKey, ratingColor }: BoardProps) {
+export function GalBoard({ fen, orientation, legal = [], last, suggestion, blocked, onMove, onPromotion, rating, ratingKey, ratingColor, outcome }: BoardProps) {
   const [focus, setFocus] = useState<{ fen: string; square: string } | null>(null);
   const board = useMemo(() => new Chess(fen), [fen]);
   const [reduceMotion, setReduceMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -46,6 +48,29 @@ export function GalBoard({ fen, orientation, legal = [], last, suggestion, block
     media.addEventListener('change', update);
     return () => media.removeEventListener('change', update);
   }, []);
+  const winner: Color | null = outcome && board.isCheckmate()
+    ? outcome.result === '1-0' && board.turn() === 'b' ? 'white'
+      : outcome.result === '0-1' && board.turn() === 'w' ? 'black' : null
+    : null;
+  const lastOutcome = useRef<{ id: string; result: string } | null>(null);
+  const [celebration, setCelebration] = useState<string | null>(null);
+  const gameId = outcome?.id;
+  const result = outcome?.result;
+  const player = outcome?.player;
+  useEffect(() => {
+    const previous = lastOutcome.current;
+    lastOutcome.current = gameId && result ? { id: gameId, result } : null;
+    if (gameId && previous?.id === gameId && previous.result === '*' && winner && winner === player && !reduceMotion) {
+      setCelebration(gameId);
+    } else if (!winner || reduceMotion || previous?.id !== gameId) {
+      setCelebration(null);
+    }
+  }, [gameId, result, winner, player, reduceMotion]);
+  useEffect(() => {
+    if (!celebration) return;
+    const timer = window.setTimeout(() => setCelebration(null), 2200);
+    return () => window.clearTimeout(timer);
+  }, [celebration]);
   const appearance = loadAppearance();
   const theme = themeFor(appearance);
   const pieceRenderers = useMemo(() => renderPieces(appearance.pieces), [appearance.pieces]);
@@ -109,7 +134,8 @@ export function GalBoard({ fen, orientation, legal = [], last, suggestion, block
           if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); click(square); }
         }}>
         {children}
-        {rating && square === rating.uci.slice(2, 4) && piece &&
+        {winner && piece?.type === 'k' && <span className={`mate-marker ${piece.color === winner[0] ? 'winner' : 'loser'}`} role="img" aria-label={piece.color === winner[0] ? 'Winning king' : 'Checkmated king'}>{piece.color === winner[0] ? <Crown /> : <X />}</span>}
+        {rating && !(winner && piece?.type === 'k') && square === rating.uci.slice(2, 4) && piece &&
           (!ratingColor || piece.color === ratingColor[0]) &&
           <span key={ratingKey} className={`square-rating rating-pop grade-${rating.grade}`}>
             <MoveMark move={rating} />
@@ -120,5 +146,15 @@ export function GalBoard({ fen, orientation, legal = [], last, suggestion, block
     },
   };
 
-  return <div className="board-frame" aria-label="Chessboard"><Chessboard options={options} /></div>;
+  return <div className="board-frame" aria-label="Chessboard"><Chessboard options={options} />
+    {winner && celebration === gameId && !reduceMotion && <div className="gal-mate-confetti" aria-hidden="true">
+      {Array.from({ length: 28 }, (_, i) => <i key={i} style={{
+        '--x': ((i * 37 + 11) % 100) + '%',
+        '--color': ['#f4c430', '#88c95f', '#fff1c0', '#da777f', '#6ecfc0'][i % 5],
+        '--drift': ((i * 19 % 100) - 50) + 'px',
+        '--delay': (200 + i % 7 * 45) + 'ms',
+        '--duration': (1250 + i % 6 * 65) + 'ms',
+      } as CSSProperties} />)}
+    </div>}
+  </div>;
 }
