@@ -185,3 +185,27 @@ test('private friend invite synchronizes two browsers', async ({ page, browser }
     await expect(square(guest, 'e5')).toHaveAttribute('aria-label', /Black pawn/);
   } finally { await guestContext.close(); }
 });
+
+
+test('five mobile navigation tabs fit one row on engine and friends pages', async ({ page }) => {
+  for (const width of [320, 390, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const path of ['/', '/friends', '/settings']) {
+      await page.goto(path);
+      const nav = page.getByRole('navigation', { name: 'Main navigation' });
+      const links = nav.getByRole('link');
+      await expect(links).toHaveCount(5);
+      const boxes = await links.evaluateAll(items => items.map(item => {
+        const rect = item.getBoundingClientRect();
+        return { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right };
+      }));
+      expect(Math.max(...boxes.map(box => box.top)) - Math.min(...boxes.map(box => box.top))).toBeLessThan(1);
+      const headerBottom = await page.locator('.site-header').evaluate(el => el.getBoundingClientRect().bottom);
+      for (const box of boxes) {
+        expect(box.left).toBeGreaterThanOrEqual(0);
+        expect(box.right).toBeLessThanOrEqual(width);
+        expect(box.bottom).toBeLessThanOrEqual(headerBottom + 1);
+      }
+    }
+  }
+});
