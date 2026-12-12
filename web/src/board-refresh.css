@@ -1,58 +1,101 @@
-/* Loaded after styles.css. Keep board rules isolated from the rest of Gal. */
-.board-frame .board-piece,
-.appearance-preview .board-piece {
-  width: 100% !important;
-  height: 100% !important;
-  max-width: none !important;
-  max-height: none !important;
-  object-fit: contain;
-  display: block;
-  margin: 0;
-  padding: 0;
-  transform: none !important;
-  filter: none;
-  pointer-events: none;
-}
-/* A custom renderer may be wrapped by the chessboard library. Do not let
-   the wrapper introduce a second layer of piece sizing. */
-.board-frame .square-content :has(> img.board-piece) {
-  width: 100% !important;
-  height: 100% !important;
-  max-width: none !important;
-  max-height: none !important;
-  padding: 0 !important;
-  box-sizing: border-box;
-}
+/* Board-first layout. Imported AFTER styles.css by main.tsx. */
+.board-frame, .board-row { min-width: 0; }
+.board-frame { width: 100%; aspect-ratio: 1; background: transparent; }
 .board-frame .square-content { width: 100%; height: 100%; }
-.board-frame { background: transparent; }
+/* The renderer and the SVG must not introduce two layers of padding. */
+.board-frame .square-content :has(img.board-piece) {
+  width: 100% !important; height: 100% !important;
+  max-width: none !important; max-height: none !important;
+  padding: 0 !important; margin: 0 !important; box-sizing: border-box;
+}
+.board-piece { width: 100% !important; height: 100% !important;
+  max-width: none !important; max-height: none !important; object-fit: contain;
+  display: block; padding: 0; margin: 0; transform: none !important;
+  filter: none; pointer-events: none; }
 .appearance-preview > div { overflow: hidden; }
-/* Board-first desktop layout: grow with the available viewport height,
-   not the old 690px column cap. Preserve a readable analysis column. */
-@media (min-width: 1051px) {
-  .workspace:has(.game-layout) {
-    width: min(calc(100% - 40px), calc(86vh + 540px), 2000px);
-    width: min(calc(100% - 40px), calc(86dvh + 540px), 2000px);
-    padding-top: 14px;
+/* Flatten the existing wrappers only on pages containing a board. Every
+   other interface component remains intact, including Settings. */
+.workspace:has(> .game-layout) > .game-layout,
+.workspace:has(> .game-layout) .board-column,
+.workspace:has(> .game-layout) .side-column { display: contents; }
+.workspace:has(> .game-layout) .page-title,
+.workspace:has(> .game-layout) .player-band,
+.workspace:has(> .game-layout) .study-banner,
+.workspace:has(> .game-layout) .board-history,
+.workspace:has(> .game-layout) .board-controls,
+.workspace:has(> .game-layout) .live-rating-panel,
+.workspace:has(> .game-layout) .game-result,
+.workspace:has(> .game-layout) .panel { min-width: 0; margin: 0; }
+/* Desktop: make the square board as tall as the usable viewport. A fixed
+   right-side minimum keeps controls readable on smaller desktop windows.
+   No fixed 690px/1168px caps from the old layout. */
+@media (min-width: 901px) {
+  .site-header:has(+ .workspace > .game-layout) { height: 52px; }
+  .workspace:has(> .game-layout) {
+    --board-edge: min(calc(100vh - 76px), calc(100vw - 394px));
+    --board-edge: min(calc(100dvh - 76px), calc(100vw - 394px));
+    width: min(calc(100% - 24px), calc(var(--board-edge) + 34px + 16px + 540px));
+    max-width: none; margin: 0 auto; padding: 10px 0 18px;
+    display: grid;
+    grid-template-columns: minmax(0, calc(var(--board-edge) + 34px)) repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(12, max-content) minmax(0, 1fr);
+    column-gap: 8px; row-gap: 0; align-items: start;
   }
-  .header-content { max-width: min(calc(86vh + 600px), 2060px); }
-  .game-layout {
-    grid-template-columns: minmax(0, min(calc(86vh + 34px), calc(100% - 338px))) minmax(0, 1fr);
-    grid-template-columns: minmax(0, min(calc(86dvh + 34px), calc(100% - 338px))) minmax(0, 1fr);
-    gap: 18px;
-    max-width: none;
+  .workspace:has(> .game-layout) .board-row {
+    grid-column: 1; grid-row: 1 / 14;
+    grid-template-columns: 24px minmax(0, 1fr); gap: 10px;
+    width: 100%; align-self: start; position: sticky; top: 8px;
+    margin-right: 8px;
   }
-  .workspace:has(.game-layout) .page-title { padding-bottom: 10px; margin-bottom: 12px; }
-  .workspace:has(.game-layout) .page-title h1 { font-size: clamp(25px, 2.2vw, 36px); }
-  .workspace:has(.game-layout) .page-title p { margin-top: 5px; }
-  .player-band { min-height: 40px; }
-  .side-column { gap: 12px; }
-  .history-body { max-height: min(33vh, 420px); }
+  .workspace:has(> .game-layout) > .page-title,
+  .workspace:has(> .game-layout) > .alert,
+  .workspace:has(> .game-layout) > .notice,
+  .workspace:has(> .game-layout) .study-banner,
+  .workspace:has(> .game-layout) .game-result,
+  .workspace:has(> .game-layout) .live-rating-panel,
+  .workspace:has(> .game-layout) .board-history,
+  .workspace:has(> .game-layout) .board-controls,
+  .workspace:has(> .game-layout) .side-column > * { grid-column: 2 / 4; margin-bottom: 8px; }
+  .workspace:has(> .game-layout) > .page-title { grid-row: 1; display: grid; gap: 8px; padding: 0 0 8px; }
+  .workspace:has(> .game-layout) .page-title h1 { font-size: clamp(20px, 1.7vw, 30px); }
+  .workspace:has(> .game-layout) .page-title p { margin-top: 3px; }
+  .workspace:has(> .game-layout) .title-actions { width: 100%; justify-content: flex-start; gap: 7px; }
+  .workspace:has(> .game-layout) .play-options .quick-profile { display: flex; }
+  .workspace:has(> .game-layout) > .alert { grid-row: 2; }
+  .workspace:has(> .game-layout) > .notice { grid-row: 3; }
+  .workspace:has(> .game-layout) .player-band { grid-row: 4; min-height: 42px; padding: 6px; margin-bottom: 8px; flex-wrap: wrap; gap: 6px; background: var(--card); border-radius: 5px; }
+  .workspace:has(> .game-layout) .player-band.opponent { grid-column: 2; }
+  .workspace:has(> .game-layout) .player-band.human { grid-column: 3; }
+  .workspace:has(> .game-layout) .study-banner { grid-row: 4; }
+  .workspace:has(> .game-layout) .game-result { grid-row: 5; }
+  .workspace:has(> .game-layout) .live-rating-panel { grid-row: 6; }
+  .workspace:has(> .game-layout) .engine-panel,
+  .workspace:has(> .game-layout) .review-detail { grid-row: 7; }
+  .workspace:has(> .game-layout) .history-panel { grid-row: 8; }
+  .workspace:has(> .game-layout) .board-history { grid-row: 9; }
+  .workspace:has(> .game-layout) .board-controls { grid-row: 10; padding: 4px 0; }
+  .workspace:has(> .game-layout) .game-tools { grid-row: 11; }
+  .workspace:has(> .game-layout) .review-summary { grid-row: 12; }
+  .workspace:has(> .game-layout) .history-body { max-height: clamp(125px, 24vh, 350px); }
 }
-@media (min-width: 811px) and (max-width: 1050px) {
-  .game-layout { grid-template-columns: minmax(0, 1fr) minmax(260px, 32%); gap: 14px; }
-  .workspace:has(.game-layout) { width: calc(100% - 24px); }
-}
-@media (max-width: 810px) {
-  .game-layout { max-width: 760px; grid-template-columns: minmax(0, 1fr); }
-  .workspace:has(.game-layout) { width: calc(100% - 20px); }
+/* Mobile and portrait tablets: actual visual order is board first, then
+   the player info, game setup, analysis, history and all remaining controls. */
+@media (max-width: 900px) {
+  .workspace:has(> .game-layout) { display: flex; flex-direction: column; width: calc(100% - 12px); max-width: none; margin: 0 auto; padding: 6px 0 20px; gap: 8px; }
+  .workspace:has(> .game-layout) .board-row { order: 0; width: 100%; grid-template-columns: 15px minmax(0, 1fr); gap: 4px; }
+  .workspace:has(> .game-layout) .player-band.opponent { order: 1; }
+  .workspace:has(> .game-layout) .player-band.human, .workspace:has(> .game-layout) .study-banner { order: 2; }
+  .workspace:has(> .game-layout) .player-band { padding: 4px 6px; min-height: 36px; }
+  .workspace:has(> .game-layout) .page-title { order: 3; padding: 6px 0; display: grid; gap: 7px; }
+  .workspace:has(> .game-layout) .page-title h1 { font-size: 25px; }
+  .workspace:has(> .game-layout) .play-options { width: 100%; justify-content: flex-start; }
+  .workspace:has(> .game-layout) > .alert, .workspace:has(> .game-layout) > .notice { order: 4; }
+  .workspace:has(> .game-layout) .game-result { order: 5; }
+  .workspace:has(> .game-layout) .live-rating-panel { order: 6; }
+  .workspace:has(> .game-layout) .engine-panel, .workspace:has(> .game-layout) .review-detail { order: 7; }
+  .workspace:has(> .game-layout) .history-panel { order: 8; }
+  .workspace:has(> .game-layout) .board-history { order: 9; }
+  .workspace:has(> .game-layout) .board-controls { order: 10; padding-top: 5px; }
+  .workspace:has(> .game-layout) .game-tools { order: 11; }
+  .workspace:has(> .game-layout) .review-summary { order: 12; }
 }
