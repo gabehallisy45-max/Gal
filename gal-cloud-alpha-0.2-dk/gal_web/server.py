@@ -17,6 +17,7 @@ from pydantic import Field
 from starlette.datastructures import Headers, MutableHeaders
 
 from .game import Game, PRESETS
+from .friends import friend_router
 from .pool import Job, Pool
 from .position import MAX_PLIES, board_from_fen, board_from_pgn, export_pgn, position_view, push_legal
 from .review import Review, inspect_move
@@ -209,6 +210,7 @@ def create_app(limits=None):
     app = FastAPI(title="Gal", version="0.2.0-alpha", lifespan=lifespan,
                   docs_url=None, redoc_url=None, openapi_url=None)
     app.add_middleware(SafetyHeaders, origin=limits.origin)
+    app.include_router(friend_router())
     app.state.pool = pool
 
     @app.exception_handler(RequestValidationError)
@@ -495,6 +497,7 @@ def create_app(limits=None):
         @app.get("/analysis", include_in_schema=False)
         @app.get("/settings", include_in_schema=False)
         @app.get("/review", include_in_schema=False)
+        @app.get("/friends", include_in_schema=False)
         async def index():
             return FileResponse(limits.distribution / "index.html", headers={"Cache-Control": "no-cache"})
 
