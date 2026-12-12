@@ -209,3 +209,31 @@ test('five mobile navigation tabs fit one row on engine and friends pages', asyn
     }
   }
 });
+
+
+test('checkmate displays both king markers in a friend game', async ({ page, browser }) => {
+  await page.goto('/friends');
+  await page.getByRole('button', { name: 'Create private game' }).click();
+  const invite = page.getByLabel('Share this private invite with your friend');
+  await expect(invite).toHaveValue(/\/friends#/);
+  const context = await browser.newContext();
+  try {
+    const guest = await context.newPage();
+    await guest.goto(await invite.inputValue());
+    await guest.getByRole('button', { name: 'Join game' }).click();
+    for (const [side, from, to] of [[page, 'f2', 'f3'], [guest, 'e7', 'e5'], [page, 'g2', 'g4'], [guest, 'd8', 'h4']] as const) {
+      await expect(side.getByRole('status')).toHaveText('Your turn');
+      await square(side, from).click();
+      await square(side, to).click();
+    }
+    for (const side of [page, guest]) {
+      await expect(square(side, 'e1').getByRole('img', { name: 'Checkmated king' })).toBeVisible();
+      await expect(square(side, 'e8').getByRole('img', { name: 'Winning king' })).toBeVisible();
+      await expect(side.getByRole('status')).toContainText('0-1');
+    }
+    await expect(page.locator('.gal-mate-confetti')).toHaveCount(0);
+    await guest.reload();
+    await expect(square(guest, 'e8').getByRole('img', { name: 'Winning king' })).toBeVisible();
+    await expect(guest.locator('.gal-mate-confetti')).toHaveCount(0);
+  } finally { await context.close(); }
+});
