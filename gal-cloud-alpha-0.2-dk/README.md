@@ -1,6 +1,10 @@
 # GAL Cloud — Alpha 0.2
 
-Gal is a single-player web chess engine with four selectable profiles: Competitive, Tal, Extreme, and DK. The product focuses on playing against Gal, position analysis, game review, and engine settings. Friends, invitations, matchmaking, and human multiplayer are intentionally outside the product scope. The React board and FastAPI service share one origin. Python-chess holds authoritative positions, histories, and clocks. The original Gal move selector ranks Stockfish MultiPV candidates within its objective safeguards. The analysis panel reports Gal’s actual search data and diagnostics. Scores are shown from White’s perspective.
+Gal is a web chess engine with four selectable profiles: Competitive, Tal, Extreme, and DK. The product focuses on playing against Gal, position analysis, game review, and engine settings. An optional Friends mode allows private, untimed chess via a single-use invitation. Public matchmaking, chat, and accounts are not provided. The React board and FastAPI service share one origin. Python-chess holds authoritative positions, histories, and clocks. The original Gal move selector ranks Stockfish MultiPV candidates within its objective safeguards. The analysis panel reports Gal’s actual search data and diagnostics. Scores are shown from White’s perspective.
+
+## Play a friend
+
+Open **Friends**, create a private game, and send the invite link to the person you want to play. The creator plays White and the invited player plays Black. Moves are validated on the server. The game is untimed; the browser tab can reconnect after refresh. Rooms expire after two hours of inactivity or server restart. No accounts, public room list, or chat are required.
 
 ## Copy a game and review moves
 
