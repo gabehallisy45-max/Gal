@@ -130,3 +130,15 @@
 .performance-grid input, .rating-reference input { width: 100%; min-width: 0; padding: 6px; background: #160f12; color: var(--text); border: 1px solid #70404a; border-radius: 4px; }
 .rating-reference input { max-width: 160px; }
 @media (prefers-reduced-motion: reduce) { .rating-pop, .rating-reveal, .rating-pop .move-mark, .review-judgment .move-mark { animation: none !important; } .rating-sparks { display: none; } }
+
+/* Checkmate result effects: original Gal styling, shared by engine and friend games. */
+.board-frame { position: relative; }
+.mate-marker { position:absolute; top:3%; right:3%; z-index:8; width:38%; height:38%; min-width:16px; min-height:16px; display:grid; place-items:center; border-radius:50%; border:1.5px solid #fff9; color:#fff; pointer-events:none; box-shadow:0 2px 6px #0006; animation:gal-mate-pop 360ms cubic-bezier(.2,.8,.3,1.25) 180ms both; }
+.mate-marker svg { width:68%; height:68%; stroke-width:2.8; }
+.mate-marker.winner { background:#619c42; }
+.mate-marker.loser { background:#d64545; }
+.gal-mate-confetti { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:9; }
+.gal-mate-confetti i { position:absolute; top:-5%; left:var(--x); width:clamp(4px,1.3%,9px); height:clamp(7px,2%,13px); background:var(--color); opacity:0; animation:gal-mate-fall var(--duration) ease-in var(--delay) both; }
+@keyframes gal-mate-pop { 0% { opacity:0; transform:scale(.15); } 70% { opacity:1; transform:scale(1.15); } 100% { opacity:1; transform:scale(1); } }
+@keyframes gal-mate-fall { 0% { opacity:0; transform:translateY(-10px) rotate(0deg); } 12% { opacity:1; } 85% { opacity:.9; } 100% { opacity:0; transform:translate(var(--drift), min(95vw, 95dvh)) rotate(650deg); } }
+@media (prefers-reduced-motion: reduce) { .mate-marker { animation:none; } .gal-mate-confetti { display:none; } }
