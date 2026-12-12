@@ -1,0 +1,58 @@
+/* Loaded after styles.css. Keep board rules isolated from the rest of Gal. */
+.board-frame .board-piece,
+.appearance-preview .board-piece {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: contain;
+  display: block;
+  margin: 0;
+  padding: 0;
+  transform: none !important;
+  filter: none;
+  pointer-events: none;
+}
+/* A custom renderer may be wrapped by the chessboard library. Do not let
+   the wrapper introduce a second layer of piece sizing. */
+.board-frame .square-content :has(> img.board-piece) {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  padding: 0 !important;
+  box-sizing: border-box;
+}
+.board-frame .square-content { width: 100%; height: 100%; }
+.board-frame { background: transparent; }
+.appearance-preview > div { overflow: hidden; }
+/* Board-first desktop layout: grow with the available viewport height,
+   not the old 690px column cap. Preserve a readable analysis column. */
+@media (min-width: 1051px) {
+  .workspace:has(.game-layout) {
+    width: min(calc(100% - 40px), calc(86vh + 540px), 2000px);
+    width: min(calc(100% - 40px), calc(86dvh + 540px), 2000px);
+    padding-top: 14px;
+  }
+  .header-content { max-width: min(calc(86vh + 600px), 2060px); }
+  .game-layout {
+    grid-template-columns: minmax(0, min(calc(86vh + 34px), calc(100% - 338px))) minmax(0, 1fr);
+    grid-template-columns: minmax(0, min(calc(86dvh + 34px), calc(100% - 338px))) minmax(0, 1fr);
+    gap: 18px;
+    max-width: none;
+  }
+  .workspace:has(.game-layout) .page-title { padding-bottom: 10px; margin-bottom: 12px; }
+  .workspace:has(.game-layout) .page-title h1 { font-size: clamp(25px, 2.2vw, 36px); }
+  .workspace:has(.game-layout) .page-title p { margin-top: 5px; }
+  .player-band { min-height: 40px; }
+  .side-column { gap: 12px; }
+  .history-body { max-height: min(33vh, 420px); }
+}
+@media (min-width: 811px) and (max-width: 1050px) {
+  .game-layout { grid-template-columns: minmax(0, 1fr) minmax(260px, 32%); gap: 14px; }
+  .workspace:has(.game-layout) { width: calc(100% - 24px); }
+}
+@media (max-width: 810px) {
+  .game-layout { max-width: 760px; grid-template-columns: minmax(0, 1fr); }
+  .workspace:has(.game-layout) { width: calc(100% - 20px); }
+}
