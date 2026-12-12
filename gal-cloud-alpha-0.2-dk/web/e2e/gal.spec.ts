@@ -152,3 +152,12 @@ test('copy clean PGN and review a complete game with playable variations', async
   await expect(square(page, 'g4')).toHaveAttribute('aria-label', /empty/);
   await expect(page.getByText(/Engine recommends/)).toBeVisible();
 });
+
+
+test('engine-only navigation and four engine profiles', async ({ page }) => {
+  await play(page);
+  const navigation = page.getByRole('navigation', { name: 'Main navigation' });
+  await expect(navigation.getByRole('link')).toHaveText(['Play', 'Analysis', 'Review', 'Settings']);
+  await expect(page.getByText('Single-player chess against the Gal engine')).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'Engine mode' }).locator('option')).toHaveText(['Tal', 'Competitive', 'Extreme', 'DK']);
+});
