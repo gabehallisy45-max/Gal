@@ -1,0 +1,241 @@
+[
+  {
+    "id": "opera-mate",
+    "theme": "queen sacrifice",
+    "fen": "4kb1r/p2n1ppp/4q3/4p1B1/4P3/1Q6/PPP2PPP/2KR4 w k - 0 16",
+    "motif_moves": [
+      "b3b8"
+    ]
+  },
+  {
+    "id": "byrne-fischer",
+    "theme": "queen sacrifice",
+    "fen": "r3r1k1/pp3pbp/1qp3p1/2B5/2BP2b1/Q1n2N2/P4PPP/3R1K1R b - - 3 17",
+    "motif_moves": [
+      "g4e6"
+    ]
+  },
+  {
+    "id": "evergreen",
+    "theme": "queen sacrifice",
+    "fen": "1r2k1r1/pbppnp1p/1b3P2/8/Q7/B1PB1q2/P4PPP/3R2K1 w - - 0 21",
+    "motif_moves": [
+      "a4d7"
+    ]
+  },
+  {
+    "id": "rotlewi-rubinstein",
+    "theme": "queen sacrifice",
+    "fen": "2rr2k1/1b3ppp/pb2p3/1p2P3/1P2BPnq/P1N3P1/1B2Q2P/R4R1K b - - 0 22",
+    "motif_moves": [
+      "c8c3"
+    ]
+  },
+  {
+    "id": "tal-botvinnik-g6",
+    "theme": "positional sacrifice",
+    "fen": "2r3k1/pp4bp/3p2p1/3Ppb1n/1qr5/2N1B1PP/PP2QPBK/R1R5 b - - 1 21",
+    "motif_moves": [
+      "h5f4"
+    ]
+  },
+  {
+    "id": "opera-initiative",
+    "theme": "positional sacrifice",
+    "fen": "rn2kb1r/p3qppp/2p2n2/1p2p1B1/2B1P3/1QN5/PPP2PPP/R3K2R w KQkq b6 0 10",
+    "motif_moves": [
+      "c3b5"
+    ]
+  },
+  {
+    "id": "evergreen-initiative",
+    "theme": "king attack",
+    "fen": "1r2k2r/pbppnppp/1bn5/4P2q/Q3N3/B1PB1N2/P4PPP/R3R1K1 w k - 1 17",
+    "motif_moves": [
+      "e4f6"
+    ]
+  },
+  {
+    "id": "rubinstein-prophylaxis",
+    "theme": "defense",
+    "fen": "2rr2k1/1b3ppp/pb2p3/1p2P3/1P2BPnq/P1N5/1B2Q1PP/R4R1K w - - 5 22"
+  },
+  {
+    "id": "opposite-castling",
+    "theme": "king attack",
+    "fen": "2rq1rk1/pp1bppbp/3p1np1/4n3/3NP2P/1BN1BP2/PPPQ2P1/2KR3R b - h3 0 12"
+  },
+  {
+    "id": "english-attack",
+    "theme": "king attack",
+    "fen": "r2q1rk1/1p1nbppp/p2pbn2/4p3/4P1P1/1NN1BP2/PPPQ3P/2KR1B1R b - g3 0 11"
+  },
+  {
+    "id": "kings-gambit",
+    "theme": "king attack",
+    "fen": "rnbqkbnr/pppp1p1p/8/4N3/4PppP/8/PPPP2P1/RNBQKB1R b KQkq - 1 5"
+  },
+  {
+    "id": "french-center",
+    "theme": "king attack",
+    "fen": "rnbqk2r/pp2nppp/4p3/2ppP3/3P2Q1/P1P5/2P2PPP/R1B1KBNR b KQkq - 2 7"
+  },
+  {
+    "id": "greek-gift-pattern",
+    "theme": "tactics",
+    "fen": "r1bq1rk1/ppp2ppp/2n1p3/3pP3/3P4/3B1N2/PPP2PPP/R1BQK2R w KQ - 0 9",
+    "motif_moves": [
+      "d3h7"
+    ]
+  },
+  {
+    "id": "back-rank",
+    "theme": "tactics",
+    "fen": "4r1k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1",
+    "motif_moves": [
+      "d1d8"
+    ]
+  },
+  {
+    "id": "knight-fork",
+    "theme": "tactics",
+    "fen": "3q2k1/5ppp/8/5N2/8/8/5PPP/3R2K1 w - - 0 1",
+    "motif_moves": [
+      "f5e7"
+    ]
+  },
+  {
+    "id": "en-passant-option",
+    "theme": "tactics",
+    "fen": "rnbqkbnr/1pp1pppp/p7/3pP3/8/8/PPPP1PPP/RNBQKBNR w KQkq d6 0 3",
+    "motif_moves": [
+      "e5d6"
+    ]
+  },
+  {
+    "id": "fried-liver-defense",
+    "theme": "defense",
+    "fen": "r1bq1b1r/ppp2kpp/2n5/3np3/2B5/5Q2/PPPP1PPP/RNB1K2R b KQ - 1 7"
+  },
+  {
+    "id": "marshall-defense",
+    "theme": "defense",
+    "fen": "r1b2rk1/5ppp/p1pb4/1p1n4/3P3q/1BP5/PP3PPP/RNBQR1K1 w - - 3 14"
+  },
+  {
+    "id": "open-king",
+    "theme": "defense",
+    "fen": "r1bq1rk1/ppp2ppp/2n5/3pP3/1b1P4/2N2N2/PPP2PPP/R1BQKB1R w KQ - 2 8"
+  },
+  {
+    "id": "rook-on-seventh",
+    "theme": "defense",
+    "fen": "6k1/5ppp/8/8/8/8/4r3/3QK3 w - - 0 1",
+    "motif_moves": [
+      "d1e2"
+    ]
+  },
+  {
+    "id": "catalan",
+    "theme": "quiet middlegame",
+    "fen": "rn1q1rk1/1pp1bppp/p1b1pn2/8/P1QP4/5NP1/1P2PPBP/RNB2RK1 w - - 1 10"
+  },
+  {
+    "id": "carlsbad",
+    "theme": "quiet middlegame",
+    "fen": "r1bq1rk1/pp1nbppp/2p2n2/3p2B1/3P4/2NBP3/PPQ2PPP/R3K1NR w KQ - 3 9"
+  },
+  {
+    "id": "closed-london",
+    "theme": "quiet middlegame",
+    "fen": "r1bq1rk1/pp3ppp/2nbpn2/2pp4/3P4/2PBPNB1/PP1N1PPP/R2QK2R b KQ - 6 8"
+  },
+  {
+    "id": "breyer",
+    "theme": "quiet middlegame",
+    "fen": "r1bq1rk1/2pnbppp/p2p1n2/1p2p3/3PP3/1BP2N1P/PP3PP1/RNBQR1K1 w - - 1 11"
+  },
+  {
+    "id": "berlin-endgame",
+    "theme": "simplified endgame",
+    "fen": "r1bk1b1r/ppp2ppp/2p5/4Pn2/8/5N2/PPP2PPP/RNB2RK1 w - - 0 9"
+  },
+  {
+    "id": "opposition",
+    "theme": "simplified endgame",
+    "fen": "8/8/4k3/8/4K3/4P3/8/8 w - - 0 1"
+  },
+  {
+    "id": "rook-underpromotion",
+    "theme": "simplified endgame",
+    "fen": "8/k1P5/2K5/8/8/8/8/8 w - - 0 1",
+    "motif_moves": [
+      "c7c8r"
+    ]
+  },
+  {
+    "id": "outside-passer",
+    "theme": "simplified endgame",
+    "fen": "8/5k2/p5p1/P4pP1/5P2/5K2/8/8 w - - 0 1"
+  },
+  {
+    "id": "rook-activity",
+    "theme": "simplified endgame",
+    "fen": "8/5pk1/6pp/8/2R3P1/6KP/Pr3P2/8 b - - 0 1"
+  },
+  {
+    "id": "opposite-bishops",
+    "theme": "simplified endgame",
+    "fen": "8/3b1pk1/P5p1/3p4/5P2/4B1P1/5K2/8 w - - 0 1"
+  },
+  {
+    "id": "petroff-options",
+    "theme": "near-equal candidates",
+    "fen": "r1bqkb1r/ppp2ppp/2n5/3p4/3Pn3/3B1N2/PPP2PPP/RNBQK2R w KQkq - 2 7"
+  },
+  {
+    "id": "symmetrical-english",
+    "theme": "near-equal candidates",
+    "fen": "r1bq1rk1/pp1pppbp/2n2np1/2p5/2P5/2N2NP1/PP1PPPBP/R1BQ1RK1 w - - 6 7"
+  },
+  {
+    "id": "reti-center",
+    "theme": "near-equal candidates",
+    "fen": "rnbq1rk1/ppp1ppbp/5np1/3p4/8/3P1NP1/PPPNPPBP/R1BQ1RK1 b - - 2 6"
+  },
+  {
+    "id": "queen-indian-options",
+    "theme": "near-equal candidates",
+    "fen": "rn1q1rk1/pbppbppp/1p2pn2/8/2PP4/5NP1/PP2PPBP/RNBQ1RK1 w - - 5 7"
+  },
+  {
+    "id": "nimzo-pressure",
+    "theme": "positional sacrifice",
+    "fen": "r1bq1rk1/pp3ppp/2n1pn2/2pp4/1bPP4/2NBPN2/PP3PPP/R1BQ1RK1 w - - 2 8"
+  },
+  {
+    "id": "benko-gambit",
+    "theme": "positional sacrifice",
+    "fen": "rn1qkb1r/3ppppp/b4n2/2pP4/8/2N5/PP2PPPP/R1BQKBNR b KQkq - 1 6"
+  },
+  {
+    "id": "benoni-breaks",
+    "theme": "positional sacrifice",
+    "fen": "rnbqk2r/pp3pbp/3p1np1/2pP4/4PP2/2N5/PP4PP/R1BQKBNR w KQkq - 1 8"
+  },
+  {
+    "id": "advance-caro",
+    "theme": "quiet middlegame",
+    "fen": "rn2kbnr/pp3ppp/1q2p3/2ppPb2/3P4/4BN2/PPP1BPPP/RN1QK2R w KQkq - 2 7"
+  },
+  {
+    "id": "italian-tension",
+    "theme": "near-equal candidates",
+    "fen": "r1bq1rk1/1pp2ppp/p1np1n2/2b1p3/2B1P3/2PP1N2/PP3PPP/RNBQR1K1 w - - 0 8"
+  },
+  {
+    "id": "scotch-center",
+    "theme": "tactics",
+    "fen": "r1b1kb1r/p1ppqppp/2p2n2/4P3/8/8/PPP2PPP/RNBQKB1R w KQkq - 1 7"
+  }
+]
