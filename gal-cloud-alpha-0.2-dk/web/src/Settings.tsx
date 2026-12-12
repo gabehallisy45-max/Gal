@@ -32,7 +32,7 @@ const profiles: { name: Profile; loss: number; description: string }[] = [
   { name: 'Competitive', loss: 15, description: 'Keeps close to the objective leader.' },
   { name: 'Tal', loss: 45, description: 'Flagship attacking mode: strongest aggression, creative sacrifices and tight objective safeguards.' },
   { name: 'Extreme', loss: 90, description: 'Experimental risk-taking with a wider objective loss allowance but lower attack weights than Tal.' },
-  { name: 'DK', loss: 0, description: 'Plays normally, with a random chance of deliberately hanging its queen when a legal opportunity exists.' },
+  { name: 'DK', loss: 0, description: 'Deliberately plays inaccuracies or worse whenever possible, with a preference for throwing away its queen.' },
 ];
 const weights = [
   { key: 'aggression', label: 'Aggression', tip: 'Weight for king pressure and forcing play.' },
@@ -71,7 +71,7 @@ export function SettingsPage({ value, defaults, limits, onSave }: {
         <label className={draft.profile === profile.name ? 'profile-option active' : 'profile-option'} key={profile.name}>
           <input type="radio" name="profile" checked={draft.profile === profile.name}
             onChange={() => change('profile', profile.name)} value={profile.name} />
-          <div><b>{profile.name}</b><span>{profile.description}</span></div><strong>{profile.name === 'DK' ? 'Queen blunders' : `${profile.loss} cp`}</strong>
+          <div><b>{profile.name}</b><span>{profile.description}</span></div><strong>{profile.name === 'DK' ? 'Bad moves' : `${profile.loss} cp`}</strong>
         </label>)}</div>
     </section>
     <AppearanceSettings />
@@ -95,7 +95,7 @@ export function SettingsPage({ value, defaults, limits, onSave }: {
           <Slider label="Calculation depth" tip="Choose Auto to use the time budget up to the server depth ceiling."
             value={draft.depth} min={0} max={limits.max_depth} display={draft.depth ? String(draft.depth) : 'Auto'}
             onChange={value => change('depth', value)} />
-          <Slider label="Candidate count" tip="Maximum principal variations for normal profiles. DK uses one objective line and checks legal queen offers."
+          <Slider label="Candidate count" tip="Maximum principal variations for normal profiles. DK scans all legal moves and prefers negatively rated alternatives."
             value={draft.candidates} min={1} max={8} display={String(draft.candidates)}
             onChange={value => change('candidates', value)} />
         </div>

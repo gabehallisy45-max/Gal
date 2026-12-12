@@ -86,16 +86,18 @@ def choose(backend, board, settings, budget, control, game, root_moves=None,
             backend.ready(settings)
             if budget.remaining_time == 0 or control.stopped.is_set():
                 return Decision(fallback, reason="search cancelled or budget elapsed")
-            analysis = backend.analyse(board, budget.limit(), 1, control, game,
-                                       root_moves=root_moves, timeout=budget.remaining_time, progress=progress)
+            analysis = backend.analyse(board, budget.limit(), len(legal), control, game,
+                                       root_moves=legal, timeout=budget.remaining_time, progress=progress)
             budget.used_nodes += analysis.nodes
-            if control.stopped.is_set():
-                return _leader(analysis, fallback, "objective leader after interruption", budget)
             return choose_dk(analysis, board, legal, budget.used_nodes)
         except BACKEND_ERRORS as exc:
             backend.close()
             error(f"DK backend: {exc}")
-            return Decision(fallback, reason="legal fallback after DK backend failure")
+            partial = getattr(exc, "partial", None)
+            if partial is not None:
+                budget.used_nodes += partial.nodes
+                return choose_dk(partial, board, legal, budget.used_nodes)
+            return Decision(fallback, reason="legal fallback after DK backend failure; rating unverified")
 
     context = None
 
