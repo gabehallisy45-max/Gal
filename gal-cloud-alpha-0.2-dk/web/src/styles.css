@@ -301,9 +301,11 @@ textarea { font-family: var(--mono); resize: vertical; line-height: 1.5; }
 .grade-counts .move-mark { margin-right: 7px; vertical-align: middle; }
 
 @media (max-width: 510px) {
-  .site-header nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .site-header nav a { padding-inline: 4px; gap: 4px; }
-  .site-header nav a svg { width: 14px; }
+  /* Five equal-width tabs, on every page, with one row at phone widths. */
+  .site-header nav { grid-template-columns: repeat(5, minmax(0, 1fr)); min-width: 0; width: 100%; gap: 0; }
+  .site-header nav a { min-width: 0; padding-inline: 0; gap: 0; white-space: nowrap; font-size: clamp(10px, 3.1vw, 12px); }
+  .site-header nav a svg { display: none; }
+  .site-header nav a[aria-current]::after { inset-inline: 5px; }
 }
 
 /* Primary play controls and non-destructive board history navigation. */
