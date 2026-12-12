@@ -1,6 +1,6 @@
 # GAL Cloud — Alpha 0.2
 
-Gal is a playable web chess engine with the Competitive, Tal, and Extreme personalities from Alpha 0.1. The React board and FastAPI service share one origin. Python-chess holds authoritative positions, histories, and clocks. The original Gal move selector ranks Stockfish MultiPV candidates within its objective safeguards. The analysis panel reports Gal’s actual search data and diagnostics. Scores are shown from White’s perspective.
+Gal is a single-player web chess engine with four selectable profiles: Competitive, Tal, Extreme, and DK. The product focuses on playing against Gal, position analysis, game review, and engine settings. Friends, invitations, matchmaking, and human multiplayer are intentionally outside the product scope. The React board and FastAPI service share one origin. Python-chess holds authoritative positions, histories, and clocks. The original Gal move selector ranks Stockfish MultiPV candidates within its objective safeguards. The analysis panel reports Gal’s actual search data and diagnostics. Scores are shown from White’s perspective.
 
 ## Copy a game and review moves
 
