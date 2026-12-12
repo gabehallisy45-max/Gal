@@ -1,6 +1,32 @@
 import { RotateCcw, Save, SlidersHorizontal, Timer } from 'lucide-react';
 import { useState } from 'react';
 import { type Preferences, type Profile } from './model';
+import { boardThemes, pieceThemes, loadAppearance, saveAppearance, defaultAppearance, themeFor, piecePath, type Appearance } from './appearance';
+
+function AppearanceSettings() {
+  const [appearance, setAppearance] = useState(loadAppearance);
+  const theme = themeFor(appearance);
+  function apply(value: Appearance) { setAppearance(value); saveAppearance(value); }
+  return <section className="panel settings-panel">
+    <div className="panel-header"><h2>Board and pieces</h2></div>
+    <div className="appearance-settings">
+      <div className="appearance-preview" aria-label="Theme preview">
+        {['wK','wQ','bN','bP','bR','wB','wP','bK'].map((piece, i) =>
+          <div key={i} style={{ backgroundColor: ((i % 4) + Math.floor(i / 4)) % 2 ? theme.dark : theme.light }}>
+            <img className={`board-piece piece-${piece[1]} theme-${appearance.pieces}`} src={piecePath(appearance.pieces, piece)} alt={piece} />
+          </div>)}
+      </div>
+      <div className="appearance-selectors">
+        <label>Board theme<select value={appearance.board} onChange={event => apply({ ...appearance, board: event.target.value as Appearance['board'] })}>
+          {boardThemes.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+        <label>Piece set<select value={appearance.pieces} onChange={event => apply({ ...appearance, pieces: event.target.value as Appearance['pieces'] })}>
+          {pieceThemes.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+        <button className="button secondary" type="button" onClick={() => apply(defaultAppearance)}>Reset appearance</button>
+        <small>Saved automatically on this device.</small>
+      </div>
+    </div>
+  </section>;
+}
 
 const profiles: { name: Profile; loss: number; description: string }[] = [
   { name: 'Competitive', loss: 15, description: 'Keeps close to the objective leader.' },
@@ -48,6 +74,7 @@ export function SettingsPage({ value, defaults, limits, onSave }: {
           <div><b>{profile.name}</b><span>{profile.description}</span></div><strong>{profile.name === 'DK' ? 'Queen blunders' : `${profile.loss} cp`}</strong>
         </label>)}</div>
     </section>
+    <AppearanceSettings />
     <div className="settings-grid">
       <section className="panel settings-panel">
         <div className="panel-header"><h2><SlidersHorizontal size={18} /> Personality</h2></div>

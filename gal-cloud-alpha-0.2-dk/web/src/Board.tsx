@@ -3,19 +3,20 @@ import { Chess, type Square } from 'chess.js';
 import { Chessboard, type ChessboardOptions } from 'react-chessboard';
 import { type Color, type Score, colorLabel, scoreText } from './model';
 import { MoveMark, type ReviewMove } from './Review';
+import { loadAppearance, piecePath, themeFor, type Appearance } from './appearance';
 
 const names: Record<string, string> = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
 const colors = ['w', 'b'];
 const types = ['K', 'Q', 'R', 'B', 'N', 'P'];
-const pieceRenderers: NonNullable<ChessboardOptions['pieces']> = Object.fromEntries(
-  colors.flatMap(color => types.map(type => {
+function renderPieces(theme: Appearance['pieces']): NonNullable<ChessboardOptions['pieces']> {
+  return Object.fromEntries(colors.flatMap(color => types.map(type => {
     const piece = color + type;
-    return [piece, () => <img className="board-piece" src={`/pieces/${piece}.svg`} alt="" draggable={false} />];
-  })),
-);
+    return [piece, () => <img className={`board-piece piece-${type} theme-${theme}`} src={piecePath(theme, piece)} alt="" draggable={false} />];
+  })));
+}
 
 export function Piece({ color, type = 'K', className = '' }: { color: Color; type?: string; className?: string }) {
-  return <img className={className} src={`/pieces/${color[0]}${type.toUpperCase()}.svg`} alt="" draggable={false} />;
+  return <img className={className} src={piecePath(loadAppearance().pieces, color[0] + type.toUpperCase())} alt="" draggable={false} />;
 }
 
 export function EvaluationBar({ score, latestMove }: { score?: Score | null; latestMove?: boolean }) {
@@ -38,6 +39,9 @@ type BoardProps = {
 export function GalBoard({ fen, orientation, legal = [], last, suggestion, blocked, onMove, onPromotion, rating }: BoardProps) {
   const [focus, setFocus] = useState<{ fen: string; square: string } | null>(null);
   const board = useMemo(() => new Chess(fen), [fen]);
+  const appearance = loadAppearance();
+  const theme = themeFor(appearance);
+  const pieceRenderers = useMemo(() => renderPieces(appearance.pieces), [appearance.pieces]);
   const selected = !blocked && focus?.fen === fen ? focus.square : null;
   const checkSquare = board.inCheck() ? board.board().flat().find(piece => piece?.type === 'k' && piece.color === board.turn())?.square : undefined;
   const styles: Record<string, CSSProperties> = {};
@@ -76,8 +80,8 @@ export function GalBoard({ fen, orientation, legal = [], last, suggestion, block
   const options: ChessboardOptions = {
     id: 'gal-board', position: fen, boardOrientation: orientation, pieces: pieceRenderers,
     boardStyle: { width: '100%', height: '100%' }, squareStyles: styles, showNotation: true,
-    lightSquareStyle: { backgroundColor: '#c9b29b' }, darkSquareStyle: { backgroundColor: '#733941' },
-    lightSquareNotationStyle: { color: '#674049' }, darkSquareNotationStyle: { color: '#ecd6bb' },
+    lightSquareStyle: { backgroundColor: theme.light }, darkSquareStyle: { backgroundColor: theme.dark },
+    lightSquareNotationStyle: { color: theme.dark }, darkSquareNotationStyle: { color: theme.light },
     numericNotationStyle: { fontSize: 'clamp(9px, 1vw, 12px)', fontWeight: 750 },
     alphaNotationStyle: { fontSize: 'clamp(9px, 1vw, 12px)', fontWeight: 750 },
     showAnimations: true, animationDurationInMs: 140, allowDragging: !blocked, allowAutoScroll: false,

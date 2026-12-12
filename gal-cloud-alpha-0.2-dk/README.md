@@ -120,3 +120,6 @@ Tal is the flagship aggressive profile with the highest attack, creativity, and 
 
 ### Live move ratings
 Toggle **Live move ratings** on Play. Each human move is independently compared against objective Stockfish lines before Gal replies; the existing game-review classifier provides the rating. The label appears below the board and in move history, with a colored destination-square marker when that move is displayed. The extra search is bounded and optional; clocks continue in timed games, and a busy or failed rating never prevents subsequent play. Ratings are estimates and may differ from a later full-game review.
+
+### Appearance update
+Settings → Board and pieces: select any of 16 board palettes or 7 piece sets. All original sets use consistent 48×48 vector canvases. Classic retains its prior license and receives optical sizing adjustments. Appearance saves locally. Chess.com proprietary artwork is not included. Added 11 timed presets plus untimed. Superb is displayed as Consummate; its internal grade key is unchanged.
