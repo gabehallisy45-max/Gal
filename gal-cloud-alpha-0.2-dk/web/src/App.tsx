@@ -573,6 +573,7 @@ export default function App() {
               <EvaluationBar score={inReview ? (engineSuggestion ? ratedMove?.best?.score : ratedMove?.played?.score)
                 : !stale || latestMove ? currentScore(activeReport) : null} latestMove={latestMove} />
               <GalBoard fen={fen} orientation={orientation} last={beforeMove} suggestion={engineSuggestion} legal={game?.legal} rating={boardRating} ratingKey={ratingAnimationKey} ratingColor={boardRating === previousRating && previousRating ? position.history[index - 2]?.color : position.history[index - 1]?.color}
+                outcome={inPlay && game && index === game.history.length && !engineSuggestion ? { id: game.id, result: game.result, player: game.player } : undefined}
                 blocked={!canMove} onMove={move} onPromotion={moves => { setPromotion(moves); open('promotion'); }} />
             </div>
             {inPlay && playerBand(orientation)}
