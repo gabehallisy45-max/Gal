@@ -103,6 +103,7 @@ export default function Friends() {
     <main className="workspace friend-workspace">
       <section className="friend-board" aria-label="Friend game board">
         <GalBoard fen={game?.fen ?? initialFen} orientation={game?.color ?? 'white'} last={last}
+          outcome={game ? { id: game.id, result: game.result, player: game.color } : undefined}
           legal={game?.legal ?? []} blocked={blocked} onMove={uci => void act('move', uci)} onPromotion={setPromotion} />
       </section>
       <section className="panel friend-panel">
