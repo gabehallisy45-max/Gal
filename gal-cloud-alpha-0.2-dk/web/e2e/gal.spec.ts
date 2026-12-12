@@ -154,10 +154,34 @@ test('copy clean PGN and review a complete game with playable variations', async
 });
 
 
-test('engine-only navigation and four engine profiles', async ({ page }) => {
+test('engine navigation and four engine profiles', async ({ page }) => {
   await play(page);
   const navigation = page.getByRole('navigation', { name: 'Main navigation' });
-  await expect(navigation.getByRole('link')).toHaveText(['Play', 'Analysis', 'Review', 'Settings']);
+  await expect(navigation.getByRole('link')).toHaveText(['Play', 'Analysis', 'Review', 'Settings', 'Friends']);
   await expect(page.getByText('Single-player chess against the Gal engine')).toBeVisible();
   await expect(page.getByRole('combobox', { name: 'Engine mode' }).locator('option')).toHaveText(['Tal', 'Competitive', 'Extreme', 'DK']);
+});
+
+
+test('private friend invite synchronizes two browsers', async ({ page, browser }) => {
+  await page.goto('/friends');
+  await page.getByRole('button', { name: 'Create private game' }).click();
+  const invite = page.getByLabel('Share this private invite with your friend');
+  await expect(invite).toHaveValue(/\/friends#/);
+  const guestContext = await browser.newContext();
+  try {
+    const guest = await guestContext.newPage();
+    await guest.goto(await invite.inputValue());
+    await guest.getByRole('button', { name: 'Join game' }).click();
+    await expect(page.getByRole('status')).toHaveText('Your turn');
+    await square(page, 'e2').click();
+    await square(page, 'e4').click();
+    await expect(guest.getByRole('status')).toHaveText('Your turn');
+    await expect(square(guest, 'e4')).toHaveAttribute('aria-label', /White pawn/);
+    await square(guest, 'e7').click();
+    await square(guest, 'e5').click();
+    await expect(square(page, 'e5')).toHaveAttribute('aria-label', /Black pawn/);
+    await guest.reload();
+    await expect(square(guest, 'e5')).toHaveAttribute('aria-label', /Black pawn/);
+  } finally { await guestContext.close(); }
 });
