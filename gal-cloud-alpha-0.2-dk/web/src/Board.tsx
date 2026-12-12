@@ -47,7 +47,7 @@ export function GalBoard({ fen, orientation, legal = [], last, suggestion, block
   const styles: Record<string, CSSProperties> = {};
   if (last) {
     for (const square of [last.slice(0, 2), last.slice(2, 4)]) {
-      styles[square] = { backgroundImage: 'linear-gradient(0deg, #f4c43061, #f4c43061)' };
+      styles[square] = { backgroundImage: 'linear-gradient(0deg, #d7df537a, #d7df537a)' };
     }
   }
   if (checkSquare) styles[checkSquare] = { backgroundImage: 'radial-gradient(circle, #ef4444 12%, #a3213270 68%, transparent 99%)' };
@@ -84,7 +84,7 @@ export function GalBoard({ fen, orientation, legal = [], last, suggestion, block
     lightSquareNotationStyle: { color: theme.dark }, darkSquareNotationStyle: { color: theme.light },
     numericNotationStyle: { fontSize: 'clamp(9px, 1vw, 12px)', fontWeight: 750 },
     alphaNotationStyle: { fontSize: 'clamp(9px, 1vw, 12px)', fontWeight: 750 },
-    showAnimations: true, animationDurationInMs: 140, allowDragging: !blocked, allowAutoScroll: false,
+    showAnimations: true, animationDurationInMs: 110, allowDragging: !blocked, allowAutoScroll: false,
     dragActivationDistance: 4, allowDrawingArrows: false,
     arrows: suggestion ? [{ startSquare: suggestion.slice(0, 2), endSquare: suggestion.slice(2, 4),
       color: '#e8bd47' }] : [],

@@ -10,8 +10,8 @@ export const boardThemes = [
   {
     "id": "green",
     "name": "Green",
-    "light": "#eeeed2",
-    "dark": "#769656"
+    "light": "#ebecd0",
+    "dark": "#779556"
   },
   {
     "id": "blue",
@@ -101,7 +101,7 @@ export const boardThemes = [
 export const pieceThemes = [
   {
     "id": "tournament",
-    "name": "Tournament"
+    "name": "Standard"
   },
   {
     "id": "classic",
@@ -129,16 +129,18 @@ export const pieceThemes = [
   }
 ] as const;
 export type Appearance = { board: typeof boardThemes[number]['id']; pieces: typeof pieceThemes[number]['id'] };
-export const defaultAppearance: Appearance = { board: 'gal', pieces: 'tournament' };
+export const defaultAppearance: Appearance = { board: 'green', pieces: 'tournament' };
 
 export function loadAppearance(): Appearance {
-  const saved = loadLocal<Partial<Appearance>>('gal-appearance');
+  const current = loadLocal<Partial<Appearance>>('gal-appearance-v2');
+  const old = loadLocal<Partial<Appearance>>('gal-appearance');
+  const saved = current ?? (old?.board === 'gal' && old?.pieces === 'tournament' ? null : old);
   return {
     board: boardThemes.find(theme => theme.id === saved?.board)?.id ?? defaultAppearance.board,
     pieces: pieceThemes.find(theme => theme.id === saved?.pieces)?.id ?? defaultAppearance.pieces,
   };
 }
-export function saveAppearance(value: Appearance) { saveLocal('gal-appearance', value); }
+export function saveAppearance(value: Appearance) { saveLocal('gal-appearance-v2', value); }
 export function piecePath(theme: Appearance['pieces'], piece: string) {
   return theme === 'classic' ? `/pieces/${piece}.svg` : `/pieces/${theme}/${piece}.svg`;
 }

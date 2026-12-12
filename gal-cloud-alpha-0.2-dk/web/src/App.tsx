@@ -2,12 +2,13 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Chess } from 'chess.js';
 import {
   Activity, ArrowDownUp, ChevronDown, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, CircleAlert, ClipboardCopy, Download, Flag, History,
-  LoaderCircle, Plus, RotateCcw, ScanLine, Square, SlidersHorizontal, Swords, Timer, Undo2, Upload, X,
+  LoaderCircle, Plus, RotateCcw, ScanLine, Square, SlidersHorizontal, Swords, Timer, Undo2, Upload, Volume2, VolumeX, X,
 } from 'lucide-react';
 import { EvaluationBar, GalBoard, Piece } from './Board';
 import { AnalysisPanel, Captures, HistoryPanel, currentScore } from './Panels';
 import { MoveMark, MoveReview, ReviewSummary, type Review, type ReviewMove } from './Review';
 import { SettingsPage } from './Settings';
+import { moveSound, playMoveSound, unlockSound } from './sounds';
 import {
   APIError, api, type Color, type Config, type Game, type Mode, type Position, type Preferences,
   type Preset, type Profile, type Report, colorLabel, defaults, initialFen, loadLocal, other, presetLabel, presets, saveLocal,
@@ -61,6 +62,8 @@ export default function App() {
   const [studyPly, setStudyPly] = useState(0);
   const [review, setReview] = useState<number | null>(null);
   const [liveRating, setLiveRating] = useState(() => loadLocal<boolean>('gal-live-rating') ?? false);
+  const [soundEnabled, setSoundEnabled] = useState(() => loadLocal<boolean>('gal-sounds') ?? true);
+  const soundRef = useRef(soundEnabled);
   const [liveMarks, setLiveMarks] = useState<Record<string, ReviewMove>>({});
   const [ratingBusy, setRatingBusy] = useState(false);
   const [ratingError, setRatingError] = useState('');
@@ -131,6 +134,13 @@ export default function App() {
     ? Math.max(0, game.clock[color] - (game.clock.running === color ? elapsed : 0)) : undefined;
 
   function accept(value: Game) {
+    const previous = gameRef.current;
+    if (soundRef.current && previous?.id === value.id &&
+        value.history.length === previous.history.length + 1 &&
+        previous.history.every((ply, i) => ply.uci === value.history[i]?.uci)) {
+      const ply = value.history[value.history.length - 1];
+      if (ply) playMoveSound(moveSound(ply));
+    }
     gameRef.current = value;
     setGame(value);
     const time = performance.now();
@@ -176,7 +186,12 @@ export default function App() {
     window.addEventListener('offline', connection);
     const back = () => changeMode(page(), false);
     window.addEventListener('popstate', back);
+    const unlock = () => { if (soundRef.current) unlockSound(); };
+    window.addEventListener('pointerdown', unlock, { passive: true });
+    window.addEventListener('keydown', unlock);
     return () => {
+      window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('keydown', unlock);
       window.removeEventListener('online', connection);
       window.removeEventListener('offline', connection);
       window.removeEventListener('popstate', back);
@@ -484,7 +499,7 @@ export default function App() {
   return <>
     <header className="site-header"><div className="header-content">
       <a className="brand" href="/" aria-label="Gal home" onClick={event => { event.preventDefault(); changeMode('play'); }}>
-        <img src="/gal.svg" alt="" /><span><strong>GAL</strong><small>Calculated Madness.</small></span>
+        <img src="/gal.svg" alt="" /><strong>GAL</strong>
       </a>
       <nav aria-label="Main navigation">{nav.map(({ mode: value, label, icon: Icon, path }) =>
         <a key={value} href={path} aria-current={value === mode ? 'page' : undefined}
@@ -569,6 +584,14 @@ export default function App() {
               <button className="icon-button" aria-label="Go to latest move" title="Go to latest move" disabled={index >= position.history.length} onClick={() => choosePly(position.history.length)}><ChevronLast size={22} /></button>
             </div>
             <div className="board-controls">
+              <button className="control" type="button" aria-pressed={soundEnabled}
+                aria-label={soundEnabled ? 'Mute move sounds' : 'Enable move sounds'}
+                title={soundEnabled ? 'Mute move sounds' : 'Enable move sounds'}
+                onClick={() => {
+                  const next = !soundRef.current;
+                  soundRef.current = next; setSoundEnabled(next); saveLocal('gal-sounds', next);
+                  if (next) unlockSound();
+                }}>{soundEnabled ? <Volume2 size={17} /> : <VolumeX size={17} />}{soundEnabled ? 'Sound on' : 'Sound off'}</button>
               {inPlay && <button className="control" disabled={!undo || working} onClick={() => void changeGame('undo')}><Undo2 size={17} /> Undo</button>}
               <button className="control" onClick={() => setFlipped(value => !value)} aria-pressed={flipped}><ArrowDownUp size={17} /> Flip board</button>
               {inPlay && <button className="control" disabled={!game || working} onClick={() => open('restart')}><RotateCcw size={16} /> Restart</button>}
