@@ -1,0 +1,106 @@
+import { useMemo, useState, type CSSProperties } from 'react';
+import { Chess, type Square } from 'chess.js';
+import { Chessboard, type ChessboardOptions } from 'react-chessboard';
+import { type Color, type Score, colorLabel, scoreText } from './model';
+
+const names: Record<string, string> = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
+const colors = ['w', 'b'];
+const types = ['K', 'Q', 'R', 'B', 'N', 'P'];
+const pieceRenderers: NonNullable<ChessboardOptions['pieces']> = Object.fromEntries(
+  colors.flatMap(color => types.map(type => {
+    const piece = color + type;
+    return [piece, () => <img className="board-piece" src={`/pieces/${piece}.svg`} alt="" draggable={false} />];
+  })),
+);
+
+export function Piece({ color, type = 'K', className = '' }: { color: Color; type?: string; className?: string }) {
+  return <img className={className} src={`/pieces/${color[0]}${type.toUpperCase()}.svg`} alt="" draggable={false} />;
+}
+
+export function EvaluationBar({ score, latestMove }: { score?: Score | null; latestMove?: boolean }) {
+  const white = score?.mate != null ? (score.mate < 0 ? 3 : 97)
+    : score?.cp == null ? 50 : 50 + 47 * Math.tanh(score.cp / 510);
+  const text = scoreText(score);
+  const label = latestMove ? 'Last searched move · White evaluation' : 'White evaluation';
+  return <div className="eval-rail" role="img" aria-label={`${label} · ${text}`} title={`${label} · ${text}`}>
+    <div className="eval-black" />
+    <div className="eval-white" style={{ height: `${white}%` }} />
+    <span className={white > 78 ? 'eval-mark dark' : 'eval-mark'}>{text}</span>
+  </div>;
+}
+
+type BoardProps = {
+  fen: string; orientation: Color; last?: string; suggestion?: string; legal?: string[]; blocked: boolean;
+  onMove: (uci: string) => void; onPromotion: (moves: string[]) => void;
+};
+
+export function GalBoard({ fen, orientation, legal = [], last, suggestion, blocked, onMove, onPromotion }: BoardProps) {
+  const [focus, setFocus] = useState<{ fen: string; square: string } | null>(null);
+  const board = useMemo(() => new Chess(fen), [fen]);
+  const selected = !blocked && focus?.fen === fen ? focus.square : null;
+  const checkSquare = board.inCheck() ? board.board().flat().find(piece => piece?.type === 'k' && piece.color === board.turn())?.square : undefined;
+  const styles: Record<string, CSSProperties> = {};
+  if (last) {
+    for (const square of [last.slice(0, 2), last.slice(2, 4)]) {
+      styles[square] = { backgroundImage: 'linear-gradient(0deg, #f4c43061, #f4c43061)' };
+    }
+  }
+  if (checkSquare) styles[checkSquare] = { backgroundImage: 'radial-gradient(circle, #ef4444 12%, #a3213270 68%, transparent 99%)' };
+  const targets = new Set(legal.filter(move => move.startsWith(selected ?? '!')).map(move => move.slice(2, 4)));
+  if (selected) styles[selected] = { ...styles[selected], boxShadow: 'inset 0 0 0 3px #f4c430', backgroundImage: 'linear-gradient(#f4c43052,#f4c43052)' };
+
+  function attempt(from: string, to: string) {
+    if (blocked) return false;
+    const options = legal.filter(move => move.startsWith(from + to));
+    if (options.length === 0) return false;
+    // Chess.js checks the client-side preview. The server revalidates the actual move.
+    const local = new Chess(fen);
+    try { local.move({ from, to, promotion: options[0][4] }); } catch { return false; }
+    setFocus(null);
+    if (options.length > 1) {
+      onPromotion(options);
+      return false;
+    }
+    onMove(options[0]);
+    return true;
+  }
+
+  function click(square: string) {
+    if (blocked) return;
+    if (selected === square) { setFocus(null); return; }
+    if (selected && targets.has(square)) { attempt(selected, square); return; }
+    setFocus(legal.some(move => move.startsWith(square)) ? { fen, square } : null);
+  }
+
+  const options: ChessboardOptions = {
+    id: 'gal-board', position: fen, boardOrientation: orientation, pieces: pieceRenderers,
+    boardStyle: { width: '100%', height: '100%' }, squareStyles: styles, showNotation: true,
+    lightSquareStyle: { backgroundColor: '#c9b29b' }, darkSquareStyle: { backgroundColor: '#733941' },
+    lightSquareNotationStyle: { color: '#674049' }, darkSquareNotationStyle: { color: '#ecd6bb' },
+    numericNotationStyle: { fontSize: 'clamp(9px, 1vw, 12px)', fontWeight: 750 },
+    alphaNotationStyle: { fontSize: 'clamp(9px, 1vw, 12px)', fontWeight: 750 },
+    showAnimations: true, animationDurationInMs: 140, allowDragging: !blocked, allowAutoScroll: false,
+    dragActivationDistance: 4, allowDrawingArrows: false,
+    arrows: suggestion ? [{ startSquare: suggestion.slice(0, 2), endSquare: suggestion.slice(2, 4),
+      color: '#e8bd47' }] : [],
+    canDragPiece: ({ square }) => !!square && legal.some(move => move.startsWith(square)),
+    onSquareClick: ({ square }) => click(square),
+    onPieceDrag: ({ square }) => { if (square && !blocked) setFocus({ fen, square }); },
+    onPieceDrop: ({ sourceSquare, targetSquare }) => !!targetSquare && attempt(sourceSquare, targetSquare),
+    squareRenderer: ({ square, children }) => {
+      const piece = board.get(square as Square);
+      const name = piece ? `${colorLabel(piece.color === 'w' ? 'white' : 'black')} ${names[piece.type]}` : 'empty';
+      return <div data-cell={square} className="square-content"
+        role="button" tabIndex={blocked ? -1 : 0} aria-disabled={blocked}
+        aria-label={`${square} · ${name}${targets.has(square) ? ' · legal move' : ''}`}
+        onKeyDown={event => {
+          if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); click(square); }
+        }}>
+        {children}
+        {targets.has(square) && <span className={piece ? 'target capture-target' : 'target'} />}
+      </div>;
+    },
+  };
+
+  return <div className="board-frame" aria-label="Chessboard"><Chessboard options={options} /></div>;
+}

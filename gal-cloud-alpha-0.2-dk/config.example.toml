@@ -1,0 +1,13 @@
+# Copy to config.toml. Use single quotes for Windows paths.
+# stockfish_path = 'C:\Tools\Stockfish\stockfish-windows-x86-64-avx2.exe'
+stockfish_path = "<auto>"
+threads = 1
+hash_mb = 32
+profile = "Tal"
+aggression = 100
+max_loss = -1
+candidates = 6
+sacrifice = 100
+queen_sacrifice = 100
+creativity = 100
+debug = false
