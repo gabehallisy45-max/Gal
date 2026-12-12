@@ -123,3 +123,6 @@ Toggle **Live move ratings** on Play. Each human move is independently compared 
 
 ### Appearance update
 Settings → Board and pieces: select any of 16 board palettes or 7 piece sets. All original sets use consistent 48×48 vector canvases. Classic retains its prior license and receives optical sizing adjustments. Appearance saves locally. Chess.com proprietary artwork is not included. Added 11 timed presets plus untimed. Superb is displayed as Consummate; its internal grade key is unchanged.
+
+### Board and sound refresh
+Standard now uses full-square traditional two-tone vector pieces with consistent optical baselines. Green is the default board; the prior palettes and piece selections remain available. The Play toolbar includes an optional, locally saved sound switch. Move, capture, check and checkmate cues are distinct original synthesized sounds, played once for newly accepted moves by either side (mate takes priority over check, then capture). History navigation and undo are silent. The browser must receive a user interaction before playing sound. The tagline has been removed from the header and tab title.
