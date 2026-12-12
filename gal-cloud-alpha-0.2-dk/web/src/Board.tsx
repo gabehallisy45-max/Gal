@@ -1,4 +1,4 @@
-import { useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { Chess, type Square } from 'chess.js';
 import { Chessboard, type ChessboardOptions } from 'react-chessboard';
 import { type Color, type Score, colorLabel, scoreText } from './model';
@@ -32,13 +32,20 @@ export function EvaluationBar({ score, latestMove }: { score?: Score | null; lat
 }
 
 type BoardProps = {
-  fen: string; orientation: Color; last?: string; suggestion?: string; legal?: string[]; blocked: boolean; rating?: ReviewMove;
+  fen: string; orientation: Color; last?: string; suggestion?: string; legal?: string[]; blocked: boolean; rating?: ReviewMove; ratingKey?: string; ratingColor?: Color;
   onMove: (uci: string) => void; onPromotion: (moves: string[]) => void;
 };
 
-export function GalBoard({ fen, orientation, legal = [], last, suggestion, blocked, onMove, onPromotion, rating }: BoardProps) {
+export function GalBoard({ fen, orientation, legal = [], last, suggestion, blocked, onMove, onPromotion, rating, ratingKey, ratingColor }: BoardProps) {
   const [focus, setFocus] = useState<{ fen: string; square: string } | null>(null);
   const board = useMemo(() => new Chess(fen), [fen]);
+  const [reduceMotion, setReduceMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setReduceMotion(media.matches);
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
   const appearance = loadAppearance();
   const theme = themeFor(appearance);
   const pieceRenderers = useMemo(() => renderPieces(appearance.pieces), [appearance.pieces]);
@@ -84,7 +91,7 @@ export function GalBoard({ fen, orientation, legal = [], last, suggestion, block
     lightSquareNotationStyle: { color: theme.dark }, darkSquareNotationStyle: { color: theme.light },
     numericNotationStyle: { fontSize: 'clamp(9px, 1vw, 12px)', fontWeight: 750 },
     alphaNotationStyle: { fontSize: 'clamp(9px, 1vw, 12px)', fontWeight: 750 },
-    showAnimations: true, animationDurationInMs: 110, allowDragging: !blocked, allowAutoScroll: false,
+    showAnimations: !reduceMotion, animationDurationInMs: 200, allowDragging: !blocked, allowAutoScroll: false,
     dragActivationDistance: 4, allowDrawingArrows: false,
     arrows: suggestion ? [{ startSquare: suggestion.slice(0, 2), endSquare: suggestion.slice(2, 4),
       color: '#e8bd47' }] : [],
@@ -102,7 +109,12 @@ export function GalBoard({ fen, orientation, legal = [], last, suggestion, block
           if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); click(square); }
         }}>
         {children}
-        {rating && last === rating.uci && square === rating.uci.slice(2, 4) && <span className="square-rating"><MoveMark move={rating} /></span>}
+        {rating && square === rating.uci.slice(2, 4) && piece &&
+          (!ratingColor || piece.color === ratingColor[0]) &&
+          <span key={ratingKey} className={`square-rating rating-pop grade-${rating.grade}`}>
+            <MoveMark move={rating} />
+            {rating.grade === 'genius' && <span className="rating-sparks" aria-hidden="true"><i /><i /><i /><i /></span>}
+          </span>}
         {targets.has(square) && <span className={piece ? 'target capture-target' : 'target'} />}
       </div>;
     },

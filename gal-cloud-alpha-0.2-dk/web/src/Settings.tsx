@@ -1,6 +1,7 @@
 import { RotateCcw, Save, SlidersHorizontal, Timer } from 'lucide-react';
 import { useState } from 'react';
 import { type Preferences, type Profile } from './model';
+import { profileElo, readReference, saveReference } from './ratings';
 import { boardThemes, pieceThemes, loadAppearance, saveAppearance, defaultAppearance, themeFor, piecePath, type Appearance } from './appearance';
 
 function AppearanceSettings() {
@@ -58,6 +59,7 @@ export function SettingsPage({ value, defaults, limits, onSave }: {
   onSave: (value: Preferences) => Promise<boolean>;
 }) {
   const [draft, setDraft] = useState(value);
+  const [reference, setReference] = useState(readReference);
   const [saving, setSaving] = useState(false);
   const change = <K extends keyof Preferences,>(key: K, value: Preferences[K]) => setDraft(old => ({ ...old, [key]: value }));
   const changed = JSON.stringify(draft) !== JSON.stringify(value);
@@ -71,9 +73,16 @@ export function SettingsPage({ value, defaults, limits, onSave }: {
         <label className={draft.profile === profile.name ? 'profile-option active' : 'profile-option'} key={profile.name}>
           <input type="radio" name="profile" checked={draft.profile === profile.name}
             onChange={() => change('profile', profile.name)} value={profile.name} />
-          <div><b>{profile.name}</b><span>{profile.description}</span></div><strong>{profile.name === 'DK' ? 'Bad moves' : `${profile.loss} cp`}</strong>
+          <div><b>{profile.name}</b><span>{profile.description}</span><span>Target Elo ~{profileElo[profile.name]} · uncalibrated</span></div><strong>{profile.name === 'DK' ? 'Bad moves' : `${profile.loss} cp`}</strong>
         </label>)}</div>
     </section>
+    <section className="panel settings-panel"><div className="panel-header"><h2>Rating reference</h2></div>
+      <div className="rating-reference"><label htmlFor="reference-elo">Your Chess.com rating (optional reference)</label>
+        <input id="reference-elo" type="number" min={100} max={3000} step={50} value={reference}
+          onChange={event => { if (Number.isFinite(event.target.valueAsNumber)) setReference(event.target.valueAsNumber); }}
+          onBlur={() => { const next = Math.max(100, Math.min(3000, reference)); setReference(next); saveReference(next); }} />
+        <small>Stored on this device. Used to anchor Gal's game estimates, not to update your Chess.com account.</small>
+      </div></section>
     <AppearanceSettings />
     <div className="settings-grid">
       <section className="panel settings-panel">

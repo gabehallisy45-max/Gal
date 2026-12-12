@@ -10,7 +10,7 @@ export type Preferences = {
 };
 
 export const defaults: Preferences = {
-  profile: 'Tal', aggression: 100, creativity: 100, sacrifice: 100, queen_sacrifice: 100,
+  profile: 'DK', aggression: 100, creativity: 100, sacrifice: 100, queen_sacrifice: 100,
   max_loss: -1, candidates: 6, depth: 0, time_ms: 1200,
 };
 export const initialFen = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';

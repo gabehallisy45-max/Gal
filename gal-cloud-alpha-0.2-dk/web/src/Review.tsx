@@ -1,5 +1,7 @@
 import { ClipboardList, Flag, ListChecks, ScanLine } from 'lucide-react';
+import { useState } from 'react';
 import { type Line, type Position, scoreText } from './model';
+import { performanceEstimate } from './ratings';
 
 const gradeNames = {
   genius: 'Genius', amazing: 'Amazing', top: 'Top', superb: 'Consummate', solid: 'Solid',
@@ -30,7 +32,7 @@ export function MoveReview({ move, position, index, reviewing, suggestion, onSug
     <div className="panel-header"><h2><ScanLine size={18} /> Move review</h2>
       <span className="panel-meta">{ply ? `${ply.number}${ply.color === 'white' ? '.' : '…'}` : 'Starting position'}</span></div>
     {move ? <>
-      <div className="review-judgment">
+      <div className={`review-judgment grade-${move.grade}`} key={`${index}/${move.grade}`}>
         <MoveMark move={move} />
         <div><span>{move.label}</span><strong>{move.san}</strong></div>
         {move.loss_cp !== null && <span className="review-loss">{move.loss_cp} cp
@@ -55,7 +57,13 @@ export function MoveReview({ move, position, index, reviewing, suggestion, onSug
   </section>;
 }
 
-export function ReviewSummary({ review, position }: { review: Review | null; position: Position }) {
+export function ReviewSummary({ review, position, referenceWhite = 800, referenceBlack = 800 }: {
+  review: Review | null; position: Position; referenceWhite?: number; referenceBlack?: number;
+}) {
+  const [whiteReference, setWhiteReference] = useState(referenceWhite);
+  const [blackReference, setBlackReference] = useState(referenceBlack);
+  const whiteEstimate = review?.state === 'complete' ? performanceEstimate(review.moves, position, 'white', whiteReference) : null;
+  const blackEstimate = review?.state === 'complete' ? performanceEstimate(review.moves, position, 'black', blackReference) : null;
   const counts = Object.keys(gradeNames).map(key => {
     const grade = key as Grade;
     const moves = review?.moves.filter(move => move.grade === grade) ?? [];
@@ -66,6 +74,18 @@ export function ReviewSummary({ review, position }: { review: Review | null; pos
   return <section className="panel review-summary" aria-label="Review summary">
     <div className="panel-header"><h2><ListChecks size={17} /> Review summary</h2>
       <span className="panel-meta">{review ? `${review.moves.length} / ${review.total} analyzed` : 'No review yet'}</span></div>
+    {review?.state === 'complete' && <div className="performance-ratings">
+      <strong>Estimated game Elo</strong>
+      <div className="performance-grid">{([{ label: 'White', value: whiteReference, set: setWhiteReference, estimate: whiteEstimate },
+        { label: 'Black', value: blackReference, set: setBlackReference, estimate: blackEstimate }]).map(side =>
+          <div key={side.label}><label>{side.label} reference Elo
+            <input type="number" min={100} max={3000} step={50} value={side.value}
+              onChange={event => { if (Number.isFinite(event.target.valueAsNumber)) side.set(event.target.valueAsNumber); }}
+              onBlur={() => side.set(value => Math.max(100, Math.min(3000, value)))} /></label>
+            <b>{side.estimate ? `~${side.estimate.elo}` : '—'}</b><small>{side.estimate ? `${side.estimate.count} rated moves` : 'Needs 8 rated moves'}</small>
+          </div>)}</div>
+      <small>Gal heuristic based on move quality and your reference rating. Not an official or calibrated Chess.com rating.</small>
+    </div>}
     {review?.state === 'running' && <progress className="review-progress" value={review.moves.length}
       max={review.total} aria-label="Moves analyzed" />}
     {review?.detail && <div className="panel-notice" role="status">{review.detail}</div>}

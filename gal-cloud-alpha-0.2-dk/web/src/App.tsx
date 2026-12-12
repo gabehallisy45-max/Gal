@@ -8,6 +8,7 @@ import { EvaluationBar, GalBoard, Piece } from './Board';
 import { AnalysisPanel, Captures, HistoryPanel, currentScore } from './Panels';
 import { MoveMark, MoveReview, ReviewSummary, type Review, type ReviewMove } from './Review';
 import { SettingsPage } from './Settings';
+import { profileElo, readReference } from './ratings';
 import { moveSound, playMoveSound, unlockSound } from './sounds';
 import {
   APIError, api, type Color, type Config, type Game, type Mode, type Position, type Preferences,
@@ -107,8 +108,13 @@ export default function App() {
     ? Math.min(reviewPly, position.history.length) : studyPly;
   const ratings = game && inPlay && liveRating
     ? game.history.map((_, i) => liveMarks[ratingKey(game, i + 1)]) : undefined;
-  const boardRating = ratings?.[index - 1];
   const latestRating = ratings?.slice(0, index).reverse().find(value => value !== undefined);
+  // Keep the last human marker visible through the immediate engine reply,
+  // unless that reply captured the rated piece. Historical positions use their own grade.
+  const previousRating = inPlay && review === null ? ratings?.[index - 2] : undefined;
+  const boardRating = inReview ? reviewRun?.moves[index - 1]
+    : ratings?.[index - 1] ?? previousRating;
+  const ratingAnimationKey = `${inPlay ? game?.id : 'review'}/${index}/${boardRating?.uci ?? ''}/${boardRating?.grade ?? ''}`;
   const ratedMove = inReview ? reviewRun?.moves[index - 1] : undefined;
   const engineSuggestion = suggestion && ratedMove?.best?.move !== ratedMove?.uci ? ratedMove?.best?.move : undefined;
   const fen = shownFen(position, engineSuggestion ? index - 1 : index);
@@ -490,7 +496,8 @@ export default function App() {
     const name = mine ? 'You' : 'Gal';
     return <div className={`player-band ${mine ? 'human' : 'opponent'}`}>
       <div className="player-avatar"><Piece color={color} /></div>
-      <div className="player-text"><strong>{name}</strong><span>{colorLabel(color)}{!mine ? ` · ${prefs.profile} profile` : ''}</span></div>
+      <div className="player-text"><strong>{name}</strong><span>{colorLabel(color)}{!mine ? ` · ${prefs.profile} profile` : ''}</span>
+        <span className="elo-caption" title={mine ? 'Your manually entered reference rating, not a live Chess.com account rating.' : 'Provisional difficulty target; not a measured Chess.com Elo.'}>{mine ? `Reference Elo ${readReference()}` : `Target Elo ~${profileElo[prefs.profile]}`}</span></div>
       <Captures history={position.history.slice(0, index)} color={color} />
       <Clock milliseconds={clockFor(color)} running={game?.clock?.running === color} />
     </div>;
@@ -565,14 +572,15 @@ export default function App() {
             <div className="board-row">
               <EvaluationBar score={inReview ? (engineSuggestion ? ratedMove?.best?.score : ratedMove?.played?.score)
                 : !stale || latestMove ? currentScore(activeReport) : null} latestMove={latestMove} />
-              <GalBoard fen={fen} orientation={orientation} last={beforeMove} suggestion={engineSuggestion} legal={game?.legal} rating={boardRating}
+              <GalBoard fen={fen} orientation={orientation} last={beforeMove} suggestion={engineSuggestion} legal={game?.legal} rating={boardRating} ratingKey={ratingAnimationKey} ratingColor={boardRating === previousRating && previousRating ? position.history[index - 2]?.color : position.history[index - 1]?.color}
                 blocked={!canMove} onMove={move} onPromotion={moves => { setPromotion(moves); open('promotion'); }} />
             </div>
             {inPlay && playerBand(orientation)}
             {inPlay && liveRating && <section className="live-rating-panel" aria-label="Live move rating" role="status" aria-live="polite">
               {ratingBusy ? <><LoaderCircle size={18} className="spin" /><div><strong>Rating your move…</strong><span>Checking against Stockfish.</span></div></>
                 : ratingError ? <><CircleAlert size={18} /><div><strong>Live move rating</strong><span>{ratingError}</span></div></>
-                : latestRating ? <><MoveMark move={latestRating} /><div><strong>{latestRating.san} · {latestRating.label}</strong><span>{latestRating.reason}</span></div></>
+                : latestRating ? <div className={`rating-reveal grade-${latestRating.grade}`} key={`${game?.id}/${position.history.slice(0, index).map(p => p.uci).join(' ')}/${latestRating.grade}`}>
+                  <MoveMark move={latestRating} /><div><strong>{latestRating.san} · {latestRating.label}</strong><span>{latestRating.reason}</span></div></div>
                 : <><ScanLine size={18} /><div><strong>Live move ratings on</strong><span>Play a move to see its rating. This adds a short calculation before Gal replies.</span></div></>}
             </section>}
             {inPlay && game?.result !== '*' && game?.reason && <div className="game-result" role="status"><Flag size={17} /><b>{game.result}</b> {game.reason}</div>}
@@ -622,7 +630,7 @@ export default function App() {
               <button className="control" onClick={() => position.pgn && void copyPgn(position.pgn)}
                 disabled={!position.pgn}><ClipboardCopy size={16} /> Copy PGN</button>
             </div>
-            {inReview && <ReviewSummary review={reviewRun} position={position} />}
+            {inReview && <ReviewSummary review={reviewRun} position={position} referenceWhite={game?.player === 'black' ? profileElo[prefs.profile] : readReference()} referenceBlack={game?.player === 'black' ? readReference() : profileElo[prefs.profile]} />}
           </aside>
         </div>}
     </main>

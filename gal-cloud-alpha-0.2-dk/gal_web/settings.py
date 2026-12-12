@@ -13,7 +13,7 @@ class Input(BaseModel):
 
 
 class Preferences(Input):
-    profile: Literal["Competitive", "Tal", "Extreme", "DK"] = "Tal"
+    profile: Literal["Competitive", "Tal", "Extreme", "DK"] = "DK"
     aggression: int = Field(100, ge=0, le=200)
     creativity: int = Field(100, ge=0, le=200)
     sacrifice: int = Field(100, ge=0, le=200)
