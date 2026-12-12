@@ -315,3 +315,16 @@ textarea { font-family: var(--mono); resize: vertical; line-height: 1.5; }
 .board-history .icon-button { min-width: 40px; min-height: 38px; }
 .board-history .panel-meta { min-width: 56px; text-align: center; }
 @media (max-width: 700px) { .board-history { margin-left: 0; gap: 5px; } .quick-profile select { min-width: 145px; } }
+
+/* Optional move-by-move coaching. */
+.live-rating-toggle { display: flex; align-items: center; gap: 7px; min-height: 38px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.live-rating-toggle input { accent-color: #f4c430; width: 18px; height: 18px; }
+.live-rating-panel { display: flex; align-items: center; gap: 12px; margin: 8px 0 0 34px; padding: 12px; background: #211416; border: 1px solid #70404a; border-radius: 8px; }
+.live-rating-panel > div { display: grid; gap: 3px; }
+.live-rating-panel strong { font-size: 15px; }
+.live-rating-panel > div > span { font-size: 12px; line-height: 1.4; color: #cbbabd; }
+.live-rating-panel .move-mark { flex-shrink: 0; width: 32px; height: 32px; font-size: 19px; }
+.square-content { position: relative; }
+.square-rating { position: absolute; z-index: 4; top: 3px; right: 3px; pointer-events: none; }
+.square-rating .move-mark { box-shadow: 0 1px 3px #0008; }
+@media (max-width: 700px) { .play-options { flex-wrap: wrap; } .live-rating-panel { margin-left: 0; } }

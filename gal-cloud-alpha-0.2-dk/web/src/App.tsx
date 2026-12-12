@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import { EvaluationBar, GalBoard, Piece } from './Board';
 import { AnalysisPanel, Captures, HistoryPanel, currentScore } from './Panels';
-import { MoveReview, ReviewSummary, type Review } from './Review';
+import { MoveMark, MoveReview, ReviewSummary, type Review, type ReviewMove } from './Review';
 import { SettingsPage } from './Settings';
 import {
   APIError, api, type Color, type Config, type Game, type Mode, type Position, type Preferences,
@@ -18,6 +18,9 @@ type DialogKind = 'new' | 'restart' | 'resign' | 'fen' | 'pgn' | 'promotion' | '
 type GameSetup = { color: Color | 'random'; preset: Preset };
 const emptyPosition: Position = { initial_fen: initialFen, fen: initialFen, history: [] };
 const chessAnalysis = 'https://www.chess.com/analysis';
+function ratingKey(game: Game, ply: number) {
+  return game.id + '/' + game.history.slice(0, ply).map(move => move.uci).join(' ');
+}
 const nav = [
   { mode: 'play', label: 'Play', icon: Swords, path: '/' },
   { mode: 'analysis', label: 'Analysis', icon: Activity, path: '/analysis' },
@@ -57,6 +60,10 @@ export default function App() {
   const [analysis, setAnalysis] = useState<Position>(emptyPosition);
   const [studyPly, setStudyPly] = useState(0);
   const [review, setReview] = useState<number | null>(null);
+  const [liveRating, setLiveRating] = useState(() => loadLocal<boolean>('gal-live-rating') ?? false);
+  const [liveMarks, setLiveMarks] = useState<Record<string, ReviewMove>>({});
+  const [ratingBusy, setRatingBusy] = useState(false);
+  const [ratingError, setRatingError] = useState('');
   const [reviewSource, setReviewSource] = useState<Position | null>(null);
   const [reviewRun, setReviewRun] = useState<Review | null>(null);
   const [reviewPly, setReviewPly] = useState(1);
@@ -95,6 +102,10 @@ export default function App() {
     : analysis;
   const index = inPlay ? review ?? position.history.length : inReview
     ? Math.min(reviewPly, position.history.length) : studyPly;
+  const ratings = game && inPlay && liveRating
+    ? game.history.map((_, i) => liveMarks[ratingKey(game, i + 1)]) : undefined;
+  const boardRating = ratings?.[index - 1];
+  const latestRating = ratings?.slice(0, index).reverse().find(value => value !== undefined);
   const ratedMove = inReview ? reviewRun?.moves[index - 1] : undefined;
   const engineSuggestion = suggestion && ratedMove?.best?.move !== ratedMove?.uci ? ratedMove?.best?.move : undefined;
   const fen = shownFen(position, engineSuggestion ? index - 1 : index);
@@ -345,6 +356,7 @@ export default function App() {
     try {
       const value = await api<Game>('/api/games', { ...options, ...(fen ? { fen } : {}) });
       accept(value); setReview(null); setFlipped(false); setReport(null); setDialog(null);
+      setLiveMarks({}); setRatingError('');
       setSetup(options); saveLocal('gal-setup', options);
     } catch (error) { handle(error); if (gameRef.current) retryEngine(value => value + 1); }
     finally { setWorking(false); }
@@ -357,7 +369,22 @@ export default function App() {
     const epoch = gameEpoch.current;
     try {
       const value = await api<Game>(`/api/games/${game.id}/moves`, { revision: game.revision, uci });
-      if (gameEpoch.current === epoch) { accept(value); setReview(null); }
+      if (gameEpoch.current === epoch) {
+        accept(value); setReview(null); setRatingError('');
+        if (liveRating) {
+          setRatingBusy(true);
+          try {
+            const rating = await api<ReviewMove>(`/api/games/${value.id}/live-rating`, {
+              revision: value.revision, search_id: crypto.randomUUID(),
+            });
+            if (gameEpoch.current === epoch && gameRef.current?.id === value.id) {
+              setLiveMarks(previous => ({ ...previous, [ratingKey(value, value.history.length)]: rating }));
+            }
+          } catch {
+            if (gameEpoch.current === epoch) setRatingError('Rating unavailable for this move. Play continues normally.');
+          } finally { setRatingBusy(false); }
+        }
+      }
     } catch (error) {
       handle(error);
       if (error instanceof APIError && error.status === 409) {
@@ -374,7 +401,13 @@ export default function App() {
       const value = await api<Game>(`/api/games/${game.id}/${action === 'undo' ? 'undo' : 'end'}`, {
         revision: game.revision, ...(action === 'undo' ? {} : { action }),
       });
-      accept(value); setReview(null); setReport(null); setDialog(null);
+      accept(value); setReview(null); setReport(null); setDialog(null); setRatingError('');
+      if (action === 'undo') {
+        setLiveMarks(previous => Object.fromEntries(value.history.map((_, i) => {
+          const key = ratingKey(value, i + 1);
+          return [key, previous[key]] as const;
+        }).filter(([, mark]) => mark !== undefined)));
+      }
     } catch (error) { handle(error); retryEngine(value => value + 1); }
     finally { setWorking(false); }
   }
@@ -470,11 +503,18 @@ export default function App() {
         <label className="quick-profile"><span>Engine mode</span><select aria-label="Engine mode" value={prefs.profile}
           disabled={!config || working || engineBusy || analysisBusy}
           onChange={event => void switchProfile(event.target.value as Profile)}>
-          <option value="Tal">Tal — flagship attack</option>
+          <option value="Tal">Tal</option>
           <option value="Competitive">Competitive</option>
           <option value="Extreme">Extreme</option>
-          <option value="DK">DK — queen blunders</option>
+          <option value="DK">DK</option>
         </select></label>
+        <label className="live-rating-toggle" title="Rate your moves before Gal replies. Clocks continue in timed games.">
+          <input type="checkbox" checked={liveRating} disabled={working || engineBusy || analysisBusy}
+            onChange={event => {
+              setLiveRating(event.target.checked); saveLocal('gal-live-rating', event.target.checked); setRatingError('');
+            }} />
+          <span>Live move ratings</span>
+        </label>
         <button className="button primary" onClick={() => open('new')} disabled={working || !config}><Plus size={19} /> New game</button>
       </div>}
       {mode === 'analysis' && <div className="title-actions">
@@ -510,10 +550,16 @@ export default function App() {
             <div className="board-row">
               <EvaluationBar score={inReview ? (engineSuggestion ? ratedMove?.best?.score : ratedMove?.played?.score)
                 : !stale || latestMove ? currentScore(activeReport) : null} latestMove={latestMove} />
-              <GalBoard fen={fen} orientation={orientation} last={beforeMove} suggestion={engineSuggestion} legal={game?.legal}
+              <GalBoard fen={fen} orientation={orientation} last={beforeMove} suggestion={engineSuggestion} legal={game?.legal} rating={boardRating}
                 blocked={!canMove} onMove={move} onPromotion={moves => { setPromotion(moves); open('promotion'); }} />
             </div>
             {inPlay && playerBand(orientation)}
+            {inPlay && liveRating && <section className="live-rating-panel" aria-label="Live move rating" role="status" aria-live="polite">
+              {ratingBusy ? <><LoaderCircle size={18} className="spin" /><div><strong>Rating your move…</strong><span>Checking against Stockfish.</span></div></>
+                : ratingError ? <><CircleAlert size={18} /><div><strong>Live move rating</strong><span>{ratingError}</span></div></>
+                : latestRating ? <><MoveMark move={latestRating} /><div><strong>{latestRating.san} · {latestRating.label}</strong><span>{latestRating.reason}</span></div></>
+                : <><ScanLine size={18} /><div><strong>Live move ratings on</strong><span>Play a move to see its rating. This adds a short calculation before Gal replies.</span></div></>}
+            </section>}
             {inPlay && game?.result !== '*' && game?.reason && <div className="game-result" role="status"><Flag size={17} /><b>{game.result}</b> {game.reason}</div>}
             <div className="board-history" aria-label="Board history navigation">
               <button className="icon-button" aria-label="Go to start" title="Go to start" disabled={index <= 0} onClick={() => choosePly(0)}><ChevronFirst size={22} /></button>
@@ -543,7 +589,7 @@ export default function App() {
                 }
               }} usedInGame={inPlay && stale} disabled={!canAnalyze} />}
             <HistoryPanel history={position.history} index={index} onIndex={choosePly} live={inPlay}
-              result={inPlay ? game?.result : undefined} ratings={inReview ? reviewRun?.moves : undefined} />
+              result={inPlay ? game?.result : undefined} ratings={inReview ? reviewRun?.moves : ratings} />
             <div className="panel game-tools" aria-label="Game notation">
               {inPlay && <button className="control" onClick={() => open('fen')} disabled={!config}><Upload size={16} /> Import FEN</button>}
               {!inReview && <button className="control" onClick={() => startReview(position)} disabled={!position.history.length || reviewLoading}>

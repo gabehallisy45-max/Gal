@@ -117,3 +117,6 @@ Cburnett SVG chess pieces by Colin M. L. Burnett are distributed unmodified unde
 
 ## Engine profiles
 Tal is the flagship aggressive profile with the highest attack, creativity, and sacrifice weights and a tighter evaluation loss ceiling than Extreme. Its relative playing strength has not yet been benchmarked. DK normally plays the objective Stockfish move, but on each turn with a legal queen move that permits a substantial immediate queen loss, has a 50% chance to randomly choose such an offer. DK does not invent evaluations for unsearched moves. The Play screen includes a quick engine mode selector and first/back/forward/latest history controls.
+
+### Live move ratings
+Toggle **Live move ratings** on Play. Each human move is independently compared against objective Stockfish lines before Gal replies; the existing game-review classifier provides the rating. The label appears below the board and in move history, with a colored destination-square marker when that move is displayed. The extra search is bounded and optional; clocks continue in timed games, and a busy or failed rating never prevents subsequent play. Ratings are estimates and may differ from a later full-game review.

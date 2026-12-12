@@ -19,7 +19,7 @@ from starlette.datastructures import Headers, MutableHeaders
 from .game import Game, PRESETS
 from .pool import Job, Pool
 from .position import MAX_PLIES, board_from_fen, board_from_pgn, export_pgn, position_view, push_legal
-from .review import Review
+from .review import Review, inspect_move
 from .settings import Input, Limits, Preferences
 
 
@@ -309,6 +309,35 @@ def create_app(limits=None):
         game.push(value.uci)
         session.cancel()
         return game.serialize()
+
+    @app.post("/api/games/{game_id}/live-rating")
+    async def live_rating(request: Request, game_id: str, value: EngineRequest):
+        session = session_for(request)
+        game = game_for(session, game_id, value.revision)
+        if not game.board.move_stack or game.board.turn == game.player:
+            raise HTTPException(409, "There is no new player move to rate.")
+        position = game.board.copy()
+        move = position.pop()
+        if position.turn != game.player:
+            raise HTTPException(409, "Only the player's latest move can be rated.")
+        job = start_job(session, value.search_id)
+        settings = limits.engine(session.prefs)
+        # A separate bounded objective search, independent of the chosen personality.
+        seconds = min(limits.max_ms / 1000, 1.2)
+        depth = min(limits.max_depth, 15)
+        try:
+            def calculate(backend, budget):
+                return inspect_move(backend, position, move, job.control, game.id,
+                                    settings, budget, depth)
+
+            rating = await pool.calculate(job, seconds, calculate)
+            if (session.job is not job or session.game is not game
+                    or game.revision != value.revision):
+                raise HTTPException(409, "The game changed while rating this move.")
+            return rating
+        finally:
+            if session.job is job:
+                session.job = None
 
     @app.post("/api/games/{game_id}/engine")
     async def play_engine(request: Request, game_id: str, value: EngineRequest):

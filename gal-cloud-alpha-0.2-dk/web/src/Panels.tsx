@@ -74,7 +74,7 @@ export function Captures({ history, color }: { history: Ply[]; color: Color }) {
   </span> : null;
 }
 
-type HistoryProps = { history: Ply[]; index: number; onIndex: (index: number) => void; result?: string; live?: boolean; ratings?: ReviewMove[] };
+type HistoryProps = { history: Ply[]; index: number; onIndex: (index: number) => void; result?: string; live?: boolean; ratings?: (ReviewMove | undefined)[] };
 
 export function HistoryPanel({ history, index, onIndex, result, live, ratings }: HistoryProps) {
   const grouped = new Map<number, Partial<Record<Color, number>>>();
@@ -91,8 +91,9 @@ export function HistoryPanel({ history, index, onIndex, result, live, ratings }:
           <tbody>{[...grouped].map(([number, items]) => <tr key={number}><th scope="row">{number}.</th>
             {(['white', 'black'] as Color[]).map(color => {
               const i = items[color];
+              const rating = i == null ? undefined : ratings?.[i];
               return <td key={color}>{i == null ? '—' : <button className={i + 1 === index ? 'current-ply' : ''}
-                aria-current={i + 1 === index ? 'step' : undefined} onClick={() => onIndex(i + 1)}>{history[i].san}{ratings?.[i] && <MoveMark move={ratings[i]} />}</button>}</td>;
+                aria-current={i + 1 === index ? 'step' : undefined} onClick={() => onIndex(i + 1)}>{history[i].san}{rating && <MoveMark move={rating} />}</button>}</td>;
             })}
           </tr>)}</tbody></table>}
     </div>

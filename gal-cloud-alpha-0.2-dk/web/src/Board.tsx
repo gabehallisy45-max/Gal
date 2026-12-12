@@ -2,6 +2,7 @@ import { useMemo, useState, type CSSProperties } from 'react';
 import { Chess, type Square } from 'chess.js';
 import { Chessboard, type ChessboardOptions } from 'react-chessboard';
 import { type Color, type Score, colorLabel, scoreText } from './model';
+import { MoveMark, type ReviewMove } from './Review';
 
 const names: Record<string, string> = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
 const colors = ['w', 'b'];
@@ -30,11 +31,11 @@ export function EvaluationBar({ score, latestMove }: { score?: Score | null; lat
 }
 
 type BoardProps = {
-  fen: string; orientation: Color; last?: string; suggestion?: string; legal?: string[]; blocked: boolean;
+  fen: string; orientation: Color; last?: string; suggestion?: string; legal?: string[]; blocked: boolean; rating?: ReviewMove;
   onMove: (uci: string) => void; onPromotion: (moves: string[]) => void;
 };
 
-export function GalBoard({ fen, orientation, legal = [], last, suggestion, blocked, onMove, onPromotion }: BoardProps) {
+export function GalBoard({ fen, orientation, legal = [], last, suggestion, blocked, onMove, onPromotion, rating }: BoardProps) {
   const [focus, setFocus] = useState<{ fen: string; square: string } | null>(null);
   const board = useMemo(() => new Chess(fen), [fen]);
   const selected = !blocked && focus?.fen === fen ? focus.square : null;
@@ -97,6 +98,7 @@ export function GalBoard({ fen, orientation, legal = [], last, suggestion, block
           if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); click(square); }
         }}>
         {children}
+        {rating && last === rating.uci && square === rating.uci.slice(2, 4) && <span className="square-rating"><MoveMark move={rating} /></span>}
         {targets.has(square) && <span className={piece ? 'target capture-target' : 'target'} />}
       </div>;
     },
