@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Chess } from 'chess.js';
 import {
-  Activity, ArrowDownUp, ChevronDown, CircleAlert, ClipboardCopy, Download, Flag, History,
+  Activity, ArrowDownUp, ChevronDown, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, CircleAlert, ClipboardCopy, Download, Flag, History,
   LoaderCircle, Plus, RotateCcw, ScanLine, Square, SlidersHorizontal, Swords, Timer, Undo2, Upload, X,
 } from 'lucide-react';
 import { EvaluationBar, GalBoard, Piece } from './Board';
@@ -10,7 +10,7 @@ import { MoveReview, ReviewSummary, type Review } from './Review';
 import { SettingsPage } from './Settings';
 import {
   APIError, api, type Color, type Config, type Game, type Mode, type Position, type Preferences,
-  type Preset, type Report, colorLabel, defaults, initialFen, loadLocal, other, presetLabel, presets, saveLocal,
+  type Preset, type Profile, type Report, colorLabel, defaults, initialFen, loadLocal, other, presetLabel, presets, saveLocal,
   sameBoard, shownFen,
 } from './model';
 
@@ -321,6 +321,18 @@ export default function App() {
     else setStudyPly(value);
   }
 
+  async function switchProfile(profile: Profile) {
+    if (!config || working || engineBusy || analysisBusy || profile === prefs.profile) return;
+    setWorking(true);
+    try {
+      // Use the flagship's longer default search when switching from another profile;
+      // retain explicit user adjustments.
+      const time_ms = prefs.time_ms === 700 || prefs.time_ms === 1200
+        ? (profile === 'Tal' ? 1200 : 700) : prefs.time_ms;
+      if (await savePreferences({ ...prefs, profile, time_ms })) setReport(null);
+    } finally { setWorking(false); }
+  }
+
   function gameActionStart() {
     gameEpoch.current += 1;
     setEngineBusy(false);
@@ -454,7 +466,17 @@ export default function App() {
         <p>{inPlay ? 'Casual chess' : mode === 'analysis' ? 'Inspect a position or replay a game.' : inReview ? 'See how each move compares with Stockfish.' : 'Set how Gal searches and chooses moves.'}
           {inPlay && <><span className="separator" /><span>{presetLabel(game?.preset ?? setup.preset)}</span></>}</p>
       </div>
-      {inPlay && <button className="button primary" onClick={() => open('new')} disabled={working || !config}><Plus size={19} /> New game</button>}
+      {inPlay && <div className="title-actions play-options">
+        <label className="quick-profile"><span>Engine mode</span><select aria-label="Engine mode" value={prefs.profile}
+          disabled={!config || working || engineBusy || analysisBusy}
+          onChange={event => void switchProfile(event.target.value as Profile)}>
+          <option value="Tal">Tal — flagship attack</option>
+          <option value="Competitive">Competitive</option>
+          <option value="Extreme">Extreme</option>
+          <option value="DK">DK — queen blunders</option>
+        </select></label>
+        <button className="button primary" onClick={() => open('new')} disabled={working || !config}><Plus size={19} /> New game</button>
+      </div>}
       {mode === 'analysis' && <div className="title-actions">
         <button className="button secondary" onClick={() => open('fen')} disabled={!config}><Upload size={16} /> Import FEN</button>
         <button className="button primary" onClick={() => open('pgn')} disabled={!config}><Plus size={17} /> Load PGN</button>
@@ -493,6 +515,13 @@ export default function App() {
             </div>
             {inPlay && playerBand(orientation)}
             {inPlay && game?.result !== '*' && game?.reason && <div className="game-result" role="status"><Flag size={17} /><b>{game.result}</b> {game.reason}</div>}
+            <div className="board-history" aria-label="Board history navigation">
+              <button className="icon-button" aria-label="Go to start" title="Go to start" disabled={index <= 0} onClick={() => choosePly(0)}><ChevronFirst size={22} /></button>
+              <button className="icon-button" aria-label="Go back one move" title="Go back one move" disabled={index <= 0} onClick={() => choosePly(Math.max(0, index - 1))}><ChevronLeft size={22} /></button>
+              <span className="panel-meta">{index} / {position.history.length}</span>
+              <button className="icon-button" aria-label="Go forward one move" title="Go forward one move" disabled={index >= position.history.length} onClick={() => choosePly(Math.min(position.history.length, index + 1))}><ChevronRight size={22} /></button>
+              <button className="icon-button" aria-label="Go to latest move" title="Go to latest move" disabled={index >= position.history.length} onClick={() => choosePly(position.history.length)}><ChevronLast size={22} /></button>
+            </div>
             <div className="board-controls">
               {inPlay && <button className="control" disabled={!undo || working} onClick={() => void changeGame('undo')}><Undo2 size={17} /> Undo</button>}
               <button className="control" onClick={() => setFlipped(value => !value)} aria-pressed={flipped}><ArrowDownUp size={17} /> Flip board</button>

@@ -17,8 +17,8 @@ class Profile:
 
 PROFILES = {
     "Competitive": Profile(15, 10, 0.62, 0.65, 0.65, 0.70),
-    "Tal": Profile(45, 20, 1.00, 1.00, 1.00, 1.45),
-    "Extreme": Profile(90, 35, 1.38, 1.35, 1.40, 1.55),
+    "Tal": Profile(45, 20, 1.85, 1.70, 1.75, 2.10),
+    "Extreme": Profile(90, 35, 1.12, 1.10, 1.15, 1.30),
     "DK": Profile(0, 0, 0, 0, 0, 0),
 }
 

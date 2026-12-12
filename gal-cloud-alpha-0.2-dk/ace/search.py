@@ -3,7 +3,7 @@ import subprocess
 
 import chess.engine
 
-from .dk import choose_worst
+from .dk import choose_dk
 from .personality import PositionFeatures, bonus
 from .selection import Decision, Verification, objective_rejection, select
 
@@ -79,22 +79,23 @@ def choose(backend, board, settings, budget, control, game, root_moves=None,
     if len(legal) == 1 and not budget.infinite:
         return Decision(fallback, reason="only legal move in the search")
     if control.stopped.is_set():
-        return Decision(fallback, reason="DK incomplete: stopped before analysis"
-                        if settings.profile == "DK" else "stopped before analysis")
+        return Decision(fallback, reason="stopped before analysis")
 
     if settings.profile == "DK":
         try:
             backend.ready(settings)
             if budget.remaining_time == 0 or control.stopped.is_set():
-                return Decision(fallback, reason="DK incomplete: search cancelled or budget elapsed")
-            analysis = backend.analyse(board, budget.limit(), len(legal), control, game,
-                                       root_moves=legal, timeout=budget.remaining_time, progress=progress)
+                return Decision(fallback, reason="search cancelled or budget elapsed")
+            analysis = backend.analyse(board, budget.limit(), 1, control, game,
+                                       root_moves=root_moves, timeout=budget.remaining_time, progress=progress)
             budget.used_nodes += analysis.nodes
-            return choose_worst(analysis, legal, budget.used_nodes)
+            if control.stopped.is_set():
+                return _leader(analysis, fallback, "objective leader after interruption", budget)
+            return choose_dk(analysis, board, legal, budget.used_nodes)
         except BACKEND_ERRORS as exc:
             backend.close()
             error(f"DK backend: {exc}")
-            return Decision(fallback, reason="DK incomplete: backend failed")
+            return Decision(fallback, reason="legal fallback after DK backend failure")
 
     context = None
 

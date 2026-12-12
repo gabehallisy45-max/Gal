@@ -115,5 +115,5 @@ Gal is independent of Stockfish. Stockfish is GPL-3.0, and the production image 
 Cburnett SVG chess pieces by Colin M. L. Burnett are distributed unmodified under GPL-2.0-or-later. The source, attribution, and license text are in `web/public/pieces/`.
 
 
-## DK profile
-Select DK in Settings and save. DK requests MultiPV for every legal root move and selects the lowest score from the deepest complete iteration, including losing mates. It ignores personality weights and the ordinary candidate cap. Search time/depth and server limits still apply; the result is an estimate, not a proof of the absolute worst move. If the all-move scan is incomplete, the web API returns a timeout instead of claiming a verified worst move. UCI must still return a legal fallback when stopped. Increase the search time within the server limit if needed. Existing profiles are unchanged.
+## Engine profiles
+Tal is the flagship aggressive profile with the highest attack, creativity, and sacrifice weights and a tighter evaluation loss ceiling than Extreme. Its relative playing strength has not yet been benchmarked. DK normally plays the objective Stockfish move, but on each turn with a legal queen move that permits a substantial immediate queen loss, has a 50% chance to randomly choose such an offer. DK does not invent evaluations for unsearched moves. The Play screen includes a quick engine mode selector and first/back/forward/latest history controls.

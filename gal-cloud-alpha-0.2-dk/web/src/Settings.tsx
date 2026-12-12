@@ -4,9 +4,9 @@ import { type Preferences, type Profile } from './model';
 
 const profiles: { name: Profile; loss: number; description: string }[] = [
   { name: 'Competitive', loss: 15, description: 'Keeps close to the objective leader.' },
-  { name: 'Tal', loss: 45, description: 'Favors king attacks and justified sacrifices among strong moves.' },
-  { name: 'Extreme', loss: 90, description: 'Gives dynamic alternatives more room.' },
-  { name: 'DK', loss: 0, description: 'Analyzes every legal move and deliberately chooses the worst. Ignores personality weights and candidate limits.' },
+  { name: 'Tal', loss: 45, description: 'Flagship attacking mode: strongest aggression, creative sacrifices and tight objective safeguards.' },
+  { name: 'Extreme', loss: 90, description: 'Experimental risk-taking with a wider objective loss allowance but lower attack weights than Tal.' },
+  { name: 'DK', loss: 0, description: 'Plays normally, with a random chance of deliberately hanging its queen when a legal opportunity exists.' },
 ];
 const weights = [
   { key: 'aggression', label: 'Aggression', tip: 'Weight for king pressure and forcing play.' },
@@ -45,7 +45,7 @@ export function SettingsPage({ value, defaults, limits, onSave }: {
         <label className={draft.profile === profile.name ? 'profile-option active' : 'profile-option'} key={profile.name}>
           <input type="radio" name="profile" checked={draft.profile === profile.name}
             onChange={() => change('profile', profile.name)} value={profile.name} />
-          <div><b>{profile.name}</b><span>{profile.description}</span></div><strong>{profile.name === 'DK' ? 'Reverse' : `${profile.loss} cp`}</strong>
+          <div><b>{profile.name}</b><span>{profile.description}</span></div><strong>{profile.name === 'DK' ? 'Queen blunders' : `${profile.loss} cp`}</strong>
         </label>)}</div>
     </section>
     <div className="settings-grid">
@@ -68,7 +68,7 @@ export function SettingsPage({ value, defaults, limits, onSave }: {
           <Slider label="Calculation depth" tip="Choose Auto to use the time budget up to the server depth ceiling."
             value={draft.depth} min={0} max={limits.max_depth} display={draft.depth ? String(draft.depth) : 'Auto'}
             onChange={value => change('depth', value)} />
-          <Slider label="Candidate count" tip="Maximum principal variations for normal profiles. DK always requests all legal moves."
+          <Slider label="Candidate count" tip="Maximum principal variations for normal profiles. DK uses one objective line and checks legal queen offers."
             value={draft.candidates} min={1} max={8} display={String(draft.candidates)}
             onChange={value => change('candidates', value)} />
         </div>

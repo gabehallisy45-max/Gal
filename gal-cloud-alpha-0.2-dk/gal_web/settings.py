@@ -21,7 +21,7 @@ class Preferences(Input):
     max_loss: int = Field(-1, ge=-1, le=300)
     candidates: int = Field(6, ge=1, le=8)
     depth: int = Field(0, ge=0, le=32)
-    time_ms: int = Field(700, ge=100, le=10000)
+    time_ms: int = Field(1200, ge=100, le=10000)
 
 
 def env_int(name, default, lower, upper):

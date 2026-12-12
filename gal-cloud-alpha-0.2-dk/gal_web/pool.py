@@ -141,8 +141,6 @@ class Pool:
             decision = choose(backend, board, settings, budget, job.control, game_key, error=errors.append)
             if errors:
                 raise RuntimeError("Engine search failed")
-            if decision.reason.startswith("DK incomplete:"):
-                raise TimeoutError("DK needs a complete all-move search")
             if job.control.stopped.is_set() and decision.candidate is None:
                 raise TimeoutError("Engine did not complete a search")
             view = decision_view(board, decision, preferences, time.monotonic() - started)

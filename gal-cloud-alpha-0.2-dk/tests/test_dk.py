@@ -1,5 +1,5 @@
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 import chess
 import chess.engine
@@ -7,55 +7,51 @@ import chess.engine
 from ace.backend import SearchControl
 from ace.budget import Budget
 from ace.candidates import Analysis, Candidate
-from ace.config import Settings
-from ace.dk import choose_worst
+from ace.config import Settings, PROFILES
+from ace.dk import queen_blunders, choose_dk
 from ace.search import choose
 from gal_web.settings import Preferences
 
 
 class DKTests(unittest.TestCase):
-    def setUp(self):
-        self.board = chess.Board()
-        self.moves = list(self.board.legal_moves)
-
-    def lines(self, scores):
-        return tuple(Candidate(m, s, (m,), 6, i + 1)
-                     for i, (m, s) in enumerate(zip(self.moves, scores)))
-
-    def test_all_moves_beyond_normal_candidate_cap(self):
-        scores = [chess.engine.Cp(i) for i in range(20)]
-        scores[-1] = chess.engine.Cp(-900)
-        lines = self.lines(scores)
+    def test_opening_uses_objective_line(self):
+        board = chess.Board()
+        move = chess.Move.from_uci("e2e4")
+        line = Candidate(move, chess.engine.Cp(30), (move,), 8)
         backend = Mock()
-        backend.analyse.return_value = Analysis(lines, lines[0], lines[0].move, 2000, True)
-        decision = choose(backend, self.board, Settings(profile='DK', candidates=1),
-                          Budget(depth=6), SearchControl(), object())
-        self.assertEqual(decision.move, self.moves[-1])
-        self.assertEqual(len(decision.evaluations), 20)
-        self.assertEqual(backend.analyse.call_args.args[2], 20)
-        self.assertEqual(set(backend.analyse.call_args.kwargs['root_moves']), set(self.moves))
+        backend.analyse.return_value = Analysis((line,), line, move, 2000, True)
+        result = choose(backend, board, Settings(profile="DK"),
+                        Budget(depth=8), SearchControl(), object())
+        self.assertEqual(result.move, move)
+        self.assertEqual(backend.analyse.call_args.args[2], 1)
 
-    def test_shortest_losing_mate_preferred(self):
-        lines = self.lines([chess.engine.Mate(-5), chess.engine.Mate(-1)] + [chess.engine.Cp(-999)] * 18)
-        self.assertEqual(choose_worst(Analysis(lines), self.moves, 0).move, self.moves[1])
+    def test_random_queen_offer_both_colors(self):
+        board = chess.Board("4k3/8/8/8/3p4/8/3Q4/4K3 w - - 0 1")
+        for position in (board, board.mirror()):
+            legal = list(position.legal_moves)
+            offers = queen_blunders(position, legal)
+            self.assertTrue(offers)
+            normal = next(m for m in legal if m not in offers)
+            line = Candidate(normal, chess.engine.Cp(200), (normal,), 8)
+            analysis = Analysis((line,), line, normal)
+            with patch("ace.dk.random.random", return_value=0):
+                decision = choose_dk(analysis, position, legal, 100)
+                self.assertIn(decision.move, offers)
+                self.assertIsNone(decision.candidate)
+            with patch("ace.dk.random.random", return_value=0.99):
+                self.assertEqual(choose_dk(analysis, position, legal, 100).move, normal)
 
-    def test_black_uses_root_side_score(self):
-        self.board.push_san('e4')
-        self.moves = list(self.board.legal_moves)
-        white_scores = [chess.engine.PovScore(chess.engine.Cp(i), chess.WHITE) for i in range(len(self.moves))]
-        lines = self.lines([s.pov(self.board.turn) for s in white_scores])
-        self.assertEqual(choose_worst(Analysis(lines), self.moves, 0).move, self.moves[-1])
+    def test_no_queen_no_blunders(self):
+        board = chess.Board("4k3/8/8/8/8/8/3R4/4K3 w - - 0 1")
+        self.assertEqual(queen_blunders(board, list(board.legal_moves)), [])
 
-    def test_incomplete_scan_is_not_verified(self):
-        lines = self.lines([chess.engine.Cp(0)] * 19)
-        decision = choose_worst(Analysis(lines), self.moves, 0)
-        self.assertIsNone(decision.candidate)
-        self.assertTrue(decision.reason.startswith('DK incomplete:'))
-
-    def test_tie_is_deterministic(self):
-        lines = self.lines([chess.engine.Cp(0)] * 20)
-        self.assertEqual(choose_worst(Analysis(lines[::-1]), self.moves, 0).move,
-                         min(self.moves, key=lambda m: m.uci()))
+    def test_tal_has_strongest_attack_weights(self):
+        tal = PROFILES["Tal"]
+        for name in ("Competitive", "Extreme"):
+            other = PROFILES[name]
+            for key in ("aggression", "creativity", "sacrifice", "queen"):
+                self.assertGreater(getattr(tal, key), getattr(other, key))
+        self.assertLess(tal.loss, PROFILES["Extreme"].loss)
 
     def test_web_accepts_profile(self):
-        self.assertEqual(Preferences(profile='DK').profile, 'DK')
+        self.assertEqual(Preferences(profile="DK").profile, "DK")

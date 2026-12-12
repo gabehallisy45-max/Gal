@@ -305,3 +305,13 @@ textarea { font-family: var(--mono); resize: vertical; line-height: 1.5; }
   .site-header nav a { padding-inline: 4px; gap: 4px; }
   .site-header nav a svg { width: 14px; }
 }
+
+/* Primary play controls and non-destructive board history navigation. */
+.play-options { align-items: end; }
+.quick-profile { display: grid; gap: 5px; color: var(--muted); font-size: 12px; font-weight: 600; }
+.quick-profile select { min-width: 172px; background: #211416; color: #f5f1eb; border: 1px solid #70404a; border-radius: 6px; padding: 9px 8px; font: inherit; font-size: 14px; }
+.quick-profile select:focus-visible { outline: 2px solid #f4c430; outline-offset: 2px; }
+.board-history { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 8px 0 0 34px; padding: 6px; background: #211416; border: 1px solid #422329; border-radius: 6px; }
+.board-history .icon-button { min-width: 40px; min-height: 38px; }
+.board-history .panel-meta { min-width: 56px; text-align: center; }
+@media (max-width: 700px) { .board-history { margin-left: 0; gap: 5px; } .quick-profile select { min-width: 145px; } }
