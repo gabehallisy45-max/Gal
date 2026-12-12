@@ -2,7 +2,7 @@ import { ClipboardList, Flag, ListChecks, ScanLine } from 'lucide-react';
 import { type Line, type Position, scoreText } from './model';
 
 const gradeNames = {
-  genius: 'Genius', amazing: 'Amazing', top: 'Top', superb: 'Superb', solid: 'Solid',
+  genius: 'Genius', amazing: 'Amazing', top: 'Top', superb: 'Consummate', solid: 'Solid',
   theory: 'Theory', only: 'Only Move', imprecise: 'Imprecise', error: 'Error',
   overlooked: 'Overlooked', horrible: 'Horrible', unrated: 'Unrated',
 } as const;

@@ -3,7 +3,7 @@ import { Chess } from 'chess.js';
 export type Color = 'white' | 'black';
 export type Profile = 'Competitive' | 'Tal' | 'Extreme' | 'DK';
 export type Mode = 'play' | 'analysis' | 'review' | 'settings';
-export type Preset = 'untimed' | '1+0' | '3+0' | '5+0' | '10+0' | '15+10';
+export type Preset = 'untimed' | '1+0' | '1+1' | '2+1' | '3+0' | '3+2' | '5+0' | '5+5' | '10+0' | '10+5' | '15+10' | '30+0';
 export type Preferences = {
   profile: Profile; aggression: number; creativity: number; sacrifice: number;
   queen_sacrifice: number; max_loss: number; candidates: number; depth: number; time_ms: number;
@@ -14,7 +14,7 @@ export const defaults: Preferences = {
   max_loss: -1, candidates: 6, depth: 0, time_ms: 1200,
 };
 export const initialFen = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
-export const presets: Preset[] = ['untimed', '1+0', '3+0', '5+0', '10+0', '15+10'];
+export const presets: Preset[] = ['untimed', '1+0', '1+1', '2+1', '3+0', '3+2', '5+0', '5+5', '10+0', '10+5', '15+10', '30+0'];
 export const other = (color: Color): Color => color === 'white' ? 'black' : 'white';
 export const colorLabel = (color: Color) => color === 'white' ? 'White' : 'Black';
 export const presetLabel = (preset: Preset) => preset === 'untimed' ? 'Untimed' : preset;

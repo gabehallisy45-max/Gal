@@ -328,3 +328,37 @@ textarea { font-family: var(--mono); resize: vertical; line-height: 1.5; }
 .square-rating { position: absolute; z-index: 4; top: 3px; right: 3px; pointer-events: none; }
 .square-rating .move-mark { box-shadow: 0 1px 3px #0008; }
 @media (max-width: 700px) { .play-options { flex-wrap: wrap; } .live-rating-panel { margin-left: 0; } }
+
+/* Consistent piece canvases and independent board / piece appearance. */
+.board-piece { width: 100%; height: 100%; max-width: none; max-height: none; display: block; object-fit: contain; margin: auto; filter: none; }
+.board-piece.theme-classic.piece-K { transform: scale(.98); }
+.board-piece.theme-classic.piece-Q { transform: scale(1.05); }
+.board-piece.theme-classic.piece-P { transform: scale(1.08); }
+.appearance-settings { display: grid; grid-template-columns: minmax(130px, 240px) minmax(0, 1fr); gap: 18px; padding: 16px; align-items: start; }
+.appearance-preview { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid #70404a; border-radius: 6px; overflow: hidden; }
+.appearance-preview > div { aspect-ratio: 1; display: grid; place-items: center; }
+.appearance-selectors { display: grid; gap: 12px; }
+.appearance-selectors label { display: grid; gap: 5px; font-size: 13px; font-weight: 600; }
+.appearance-selectors select { width: 100%; background: #211416; color: #f5f1eb; padding: 10px; border: 1px solid #70404a; border-radius: 6px; font: inherit; }
+.appearance-selectors small { color: #cbbabd; }
+@media (max-width: 620px) { .appearance-settings { grid-template-columns: 1fr; } }
+
+/* Clean game-first presentation, with a single unobtrusive sound control. */
+.brand strong { line-height: 1; font-size: 36px; }
+.page-title { align-items: center; padding-bottom: 15px; margin-bottom: 16px; flex-wrap: wrap; }
+.page-title h1 { font-size: clamp(27px, 3vw, 39px); letter-spacing: -.035em; }
+.play-options { align-items: center; flex-wrap: wrap; gap: 10px; }
+.quick-profile { display: flex; align-items: center; gap: 7px; }
+.quick-profile select { min-width: 112px; padding: 8px 11px; appearance: auto; }
+.live-rating-toggle { min-height: 36px; font-size: 12px; }
+.board-frame { border: 0; border-radius: 3px; box-shadow: 0 5px 18px #0003; }
+.board-history { margin-top: 6px; padding: 3px; gap: 5px; }
+.board-history .icon-button { flex: 1; max-width: 95px; min-height: 34px; }
+.board-controls .control { white-space: nowrap; }
+.appearance-preview > div { overflow: hidden; }
+@media (min-width: 901px) { .workspace { padding-top: 24px; } .game-layout { grid-template-columns: minmax(0, 690px) minmax(295px, 1fr); gap: 22px; } }
+@media (max-width: 620px) { .brand strong { font-size: 28px; } .play-options { width: 100%; justify-content: space-between; gap: 5px; } .quick-profile select { min-width: 86px; } .quick-profile > span { display: none; } }
+
+/* Balance king silhouette with the rest of the set, without shrinking other pieces. */
+.board-piece.piece-K { transform: scale(.93); transform-origin: center 92%; }
+.board-piece.theme-classic.piece-K { transform: scale(.88); transform-origin: center 92%; }

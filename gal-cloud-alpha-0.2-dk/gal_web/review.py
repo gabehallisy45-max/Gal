@@ -23,7 +23,7 @@ LABELS = {
     "genius": ("Genius", "!!"),
     "amazing": ("Amazing", "!"),
     "top": ("Top", "★"),
-    "superb": ("Superb", "✓"),
+    "superb": ("Consummate", "✓"),
     "solid": ("Solid", "•"),
     "theory": ("Theory", "▤"),
     "only": ("Only Move", "1"),

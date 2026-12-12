@@ -31,7 +31,7 @@ SearchID = Annotated[str, Field(pattern=r"^[a-zA-Z0-9_-]{8,64}$")]
 
 class CreateGame(Input):
     color: Literal["white", "black", "random"] = "white"
-    preset: Literal["untimed", "1+0", "3+0", "5+0", "10+0", "15+10"] = "untimed"
+    preset: Literal["untimed", "1+0", "1+1", "2+1", "3+0", "3+2", "5+0", "5+5", "10+0", "10+5", "15+10", "30+0"] = "untimed"
     fen: str | None = Field(None, max_length=128)
 
 
